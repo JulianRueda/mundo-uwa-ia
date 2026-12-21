@@ -1,0 +1,20 @@
+# Cómo trata Git los archivos del proyecto.
+
+# Texto: Git detecta los archivos y guarda siempre finales de línea LF, para que
+# Windows y Mac no marquen como cambiadas líneas que son iguales.
+* text=auto eol=lf
+
+*.html text diff=html
+*.css  text diff=css
+*.js   text
+*.md   text diff=markdown
+*.json text
+*.svg  text
+
+# Binarios: sin conversión ni comparación línea a línea.
+*.png  binary
+*.jpg  binary
+*.webp binary
+
+# Datos generados (límites de OpenStreetMap): en una sola línea, el diff no aporta.
+assets/terreno/*.json -diff linguist-generated

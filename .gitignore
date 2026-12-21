@@ -1,4 +1,17 @@
+# Archivos que no deben llegar al repositorio.
+
+# Sistema y editores
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Dependencias (el proyecto no tiene, pero por si se añade una herramienta)
 node_modules/
-.claude/
+
+# Claude Code: la configuración local no se sube; las skills del proyecto sí
+.claude/*
+!.claude/skills/
+
+# Notas de un proyecto anterior
 MEMORY.md
