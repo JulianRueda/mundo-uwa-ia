@@ -1,0 +1,301 @@
+/* ==========================================================================
+   tokens.css — Mundo U’wa · Variables de diseño (única fuente de verdad)
+   ==========================================================================
+   Autor: Pedro (CSS). Se carga PRIMERO, antes que el resto de hojas.
+
+   Para cambiar el aspecto de la web, cambia los valores de este archivo:
+   ninguna otra hoja escribe colores, tipos, tiempos ni capas a mano.
+
+   Orden de los grupos:
+     1. Paleta (colores en bruto, medidos en el Figma)
+     2. Roles de color (qué color usa cada cosa: fondo, texto, borde…)
+     3. Mapa 3D (colores que lee js/mapa.js para el shader)
+     4. Tipografía (familias, escala fluida, interlineados, tracking)
+     5. Espacios y ritmo entre secciones
+     6. Anchos y alturas
+     7. Radios y sombras
+     8. Movimiento (easings, duraciones, desplazamientos)
+     9. Capas (z-index, máximo 100)
+    10. Movimiento reducido (sobrescribe el grupo 8)
+
+   «:root, ::backdrop»: los tokens también se declaran en ::backdrop porque
+   en algunos navegadores el fondo de los <dialog> no hereda de :root.
+   ========================================================================== */
+
+:root,
+::backdrop {
+
+  /* ------------------------------------------------------------------------
+     1. PALETA — colores en bruto
+     Valores medidos en el Figma salvo el rojo (estimado de la portada).
+     No los uses directamente en los componentes: usa los ROLES (grupo 2).
+     ------------------------------------------------------------------------ */
+  --crema: #fcead7;            /* fondo general del sitio */
+  --tinta: #1d1d1b;            /* negro cálido: texto y escenas oscuras */
+  --gris: #575754;             /* texto secundario (contraste 6,1:1 sobre crema) */
+  --blanco-roto: #f7f7f5;      /* tarjetas, píldoras del mapa, texto sobre oscuro */
+  --gris-retrato: #d5d5d1;     /* fondo del hueco del retrato del autor */
+  --rojo-portada: #9b2f22;     /* ÚNICO acento: rojo teja de la portada (estimado) */
+  --crema-oscura: #f3dcc3;    /* crema un tono más oscuro (término destacado) */
+  --caja-frase: #181c20;       /* caja de la frase de #historia (Figma: al 50 %) */
+
+  /* Tonos atenuados con alfa (canales RGB de la paleta + opacidad).
+     Si cambias un color de la paleta, cambia también sus versiones con alfa. */
+  --tinta-04: rgb(29 29 27 / 0.04);     /* velo muy suave (hover de piezas) */
+  --tinta-15: rgb(29 29 27 / 0.15);     /* bordes finos sobre crema */
+  --tinta-45: rgb(29 29 27 / 0.45);     /* bordes de controles (≥ 3:1 sobre crema) */
+  --tinta-60: rgb(29 29 27 / 0.6);      /* fondo del botón «ocultar texto», velo del diálogo */
+  --tinta-85: rgb(29 29 27 / 0.85);     /* fondo de la cabecera sobre escenas oscuras */
+  --crema-75: rgb(252 234 215 / 0.75); /* fondo de la cabecera con blur sobre crema */
+  --blanco-15: rgb(247 247 245 / 0.15); /* bordes finos sobre oscuro (hueco circular) */
+  --blanco-30: rgb(247 247 245 / 0.3);  /* borde superior de las tarjetas de capítulo */
+  --blanco-70: rgb(247 247 245 / 0.7);  /* texto suave sobre oscuro (7,4:1 sobre tinta) */
+  --blanco-35: rgb(247 247 245 / 0.35); /* superficie translúcida de la cronología */
+  --caja-frase-50: rgb(24 28 32 / 0.5); /* caja de la frase de #historia */
+  --sombra-tinta: rgb(29 29 27 / 0.18); /* color de todas las sombras */
+  --transparente: rgb(29 29 27 / 0);    /* final de degradados (mismo tono, alfa 0) */
+
+  /* ------------------------------------------------------------------------
+     2. ROLES DE COLOR — lo que usan los componentes
+     Cambia aquí para, por ejemplo, invertir el tema o probar otro acento.
+     Decisión de accesibilidad (desviación del Figma): los grises atenuados
+     del diseño (tinta al 45–60 %, blanco al 35 %) no llegan a 4,5:1; el texto
+     suave usa --gris sobre claro y blanco al 70 % sobre oscuro.
+     ------------------------------------------------------------------------ */
+  --color-fondo: var(--crema);                 /* fondo de las secciones claras */
+  --color-superficie: var(--blanco-roto);      /* tarjetas elevadas (ficha, opciones elegidas) */
+  --color-superficie-suave: var(--blanco-35);  /* paneles translúcidos (cronología) */
+  --color-texto: var(--tinta);                 /* texto principal sobre claro */
+  --color-texto-suave: var(--gris);            /* etiquetas y párrafos secundarios */
+  --color-borde: var(--tinta-15);              /* líneas y marcos finos */
+  --color-borde-fuerte: var(--tinta-45);       /* bordes de campos y marcos de la portada */
+  --color-velo-hover: var(--tinta-04);         /* fondo al pasar el puntero (botón del menú) */
+  --color-acento: var(--rojo-portada);         /* acento: hover de píldoras, era activa (6,3:1 sobre crema) */
+  --color-retrato: var(--gris-retrato);        /* fondo del retrato del autor */
+  --color-sombra: var(--sombra-tinta);
+
+  /* Sobre fondo oscuro (escenas, pie, menú móvil, cargador, mapa) */
+  --color-fondo-oscuro: var(--tinta);
+  --color-sobre-oscuro: var(--crema);              /* titulares y texto principal */
+  --color-sobre-oscuro-suave: var(--blanco-70);    /* párrafos y etiquetas */
+  --color-borde-oscuro: var(--blanco-15);
+  --color-borde-oscuro-fuerte: var(--blanco-30);
+  --color-caja-frase: var(--caja-frase-50);
+  --color-boton-flotante: var(--tinta-60);         /* botón «ocultar texto» */
+
+  /* Cabecera flotante */
+  --color-cabecera: var(--crema-75);
+  --color-cabecera-oscura: var(--tinta-85);
+
+  /* Foco visible: rojo sobre claro; las zonas oscuras cambian a crema
+     redefiniendo --color-foco (ver base.css). */
+  --color-foco: var(--rojo-portada);
+  --color-foco-sobre-oscuro: var(--crema);
+
+  /* Velo detrás del glosario (::backdrop) */
+  --color-velo: var(--tinta-60);
+
+  /* Velo de oscuridad de la tira del relato: lo que aún no se ha leído
+     queda tapado con este color; baja la opacidad para una noche más suave */
+  --color-velo-relato: var(--tinta-85);
+  --color-fondo-relato: var(--tinta-85);   /* fondo translúcido de cada título del relato: al 85 % todos
+                                              los matices llegan a ≥ 3,4:1 aunque detrás haya blanco */
+  --color-sombra-texto: var(--tinta-85);   /* sombra suave de esos títulos */
+
+  /* MATICES DEL RELATO (bloque «matiz»): las palabras que nombran un mundo
+     toman su color. Base: colores medidos en el grabado (rojo #883028,
+     azul #5080a0, amarillo #e8d858, blanco #f8f0e8); rojo y azul aclarados
+     para leerse sobre la tinta. Contraste final en el peor caso (blanco del
+     grabado bajo el fondo de tinta al 85 %): ver PLAN.md, sección de Pedro.
+     Cambia aquí cualquier tono y toda la historia lo seguirá. */
+  --matiz-blanco: #ffffff;     /* el mundo de arriba: blanco puro, para que se distinga del crema del texto */
+  --matiz-rojo: #e8705c;       /* el mundo de abajo: rojo del grabado aclarado (3,6:1) */
+  --matiz-azul: #79a8c8;       /* el mundo azul: azul del grabado aclarado (4,3:1) */
+  --matiz-amarillo: #e8d858;   /* el mundo amarillo, Rurcocá, los cantos (7,5:1) */
+  --matiz-oscuro: #95908a;     /* la oscuridad y el fin: gris apagado que aún se lee (3,4:1) */
+
+  /* Término del glosario resaltado al abrirlo desde «Mitología» */
+  --color-destacado: var(--crema-oscura);
+
+  /* «El hilo»: se dibuja con mix-blend-mode: difference → crema sobre
+     crema da negro y sobre tinta da claro; así se ve en todas las secciones. */
+  --color-hilo: var(--crema);
+
+  /* ------------------------------------------------------------------------
+     3. MAPA 3D (estilo gokyo.lu) — js/mapa.js los lee con getComputedStyle
+     Deben ser HEX de 6 cifras (el shader los convierte a vec3).
+     ------------------------------------------------------------------------ */
+  --mapa-fondo: #161614;   /* fondo del relieve (tinta un punto más oscura) */
+  --mapa-linea: #fcead7;   /* curvas de nivel apagadas (crema) */
+  --mapa-luz: #f2b179;     /* curvas iluminadas por la «era» (luz cálida) */
+  --mapa-acento: #d2533c;  /* brillo y halo del cursor (rojo portada iluminado) */
+  --mapa-nieve: #f7f7f5;   /* nieve tenue por encima de ~4.900 m */
+  --mapa-zona-resguardo: #e2704f; /* contorno/relleno del Resguardo Unido U’wa (acento iluminado) */
+  --mapa-zona-parque: #9cc3b0;    /* contorno/relleno del PNN El Cocuy (salvia: se distingue de las curvas naranjas) */
+
+  /* Versiones con alfa para el respaldo 2D en CSS (mismos tonos) */
+  --mapa-linea-20: rgb(252 234 215 / 0.2);
+  --mapa-linea-08: rgb(252 234 215 / 0.08);
+  --mapa-acento-35: rgb(210 83 60 / 0.35);
+
+  /* ------------------------------------------------------------------------
+     4. TIPOGRAFÍA
+     Familias: Newsreader (titulares) + Nunito Sans (texto y etiquetas),
+     cargadas en index.html desde Google Fonts. Mono del sistema para
+     coordenadas del mapa.
+     ------------------------------------------------------------------------ */
+  --fuente-titulos: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --fuente-texto: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --peso-normal: 400;
+  --peso-semi: 600;     /* marca, nav, etiquetas */
+  --peso-negrita: 700;  /* píldoras del mapa */
+
+  /* Escala FLUIDA con clamp(mínimo, preferido, máximo): crece con el ancho
+     de la ventana sin saltos. El máximo es la medida del Figma (lienzo 1233 px). */
+  --texto-etiqueta: 0.6875rem;                               /* 11 px: mínimo legible (Figma 9–11 px) */
+  --texto-pequeno: 0.875rem;                                 /* 14 px: notas, cuerpo claro */
+  --texto-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);     /* 16–17 px: cuerpo */
+  --texto-medio: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem); /* 18–20 px: cronología, términos */
+  --texto-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);      /* 20–24 px: lead del hero */
+  --texto-titulo-s: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);     /* 24–32 px: ficha, total */
+  --texto-titulo-m: clamp(2rem, 1.4rem + 2.6vw, 3rem);       /* 32–48 px: perfil, compra */
+  --texto-titulo-l: clamp(2.5rem, 1.7rem + 3.4vw, 3.75rem);  /* 40–60 px: cuaderno */
+  --texto-titulo-xl: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem);  /* 40–72 px: capítulos, universo */
+  --texto-relato: clamp(2rem, 1.2rem + 3.4vw, 4.5rem);        /* 32–72 px: títulos cortos del relato */
+  --texto-relato-largo: clamp(1.625rem, 1rem + 2.6vw, 3.5rem); /* 26–56 px: títulos largos del relato */
+  --texto-frase: clamp(2.125rem, 1.3rem + 3.6vw, 4rem);      /* 34–64 px: frase de #historia */
+  --texto-hero: clamp(4.5rem, 1rem + 13vw, 9.25rem);         /* 72–148 px: «Mundo U’wa» */
+
+  /* Interlineados (sin unidad = proporción del tamaño de letra) */
+  --interlineado-hero: 0.72;       /* 106/148 del Figma: líneas casi pegadas */
+  --interlineado-ajustado: 0.98;   /* titulares grandes (70,5/72) */
+  --interlineado-titulo: 1.1;
+  --interlineado-lead: 1.375;      /* 33/24 */
+  --interlineado-texto: 1.75;      /* cuerpo sobre claro (28/16) */
+
+  /* Espaciado entre letras (tracking), siempre en em */
+  --tracking-hero: -0.07em;        /* título del hero */
+  --tracking-titulo: -0.02em;      /* resto de titulares */
+  --tracking-nav: 0.18em;          /* enlaces de la cabecera y botones */
+  --tracking-etiqueta: 0.2em;      /* etiquetas en mayúsculas */
+  --tracking-amplio: 0.3em;        /* antetítulo y textos muy pequeños */
+  --tracking-mono: 0.06em;         /* coordenadas */
+
+  /* ------------------------------------------------------------------------
+     5. ESPACIOS — escala fija (componentes) y fluida (secciones)
+     ------------------------------------------------------------------------ */
+  --espacio-3xs: 0.25rem;
+  --espacio-2xs: 0.5rem;
+  --espacio-xs: 0.75rem;
+  --espacio-s: 1rem;
+  --espacio-m: 1.5rem;
+  --espacio-l: 2rem;
+  --espacio-xl: 3rem;
+  --espacio-2xl: 4rem;
+  --espacio-3xl: 6rem;
+
+  /* Ritmo entre secciones: tres tamaños distintos para que no todas
+     respiren igual (cambia estos para compactar o airear la página). */
+  --seccion-s: clamp(3.5rem, 2.5rem + 5vw, 6rem);
+  --seccion-m: clamp(4.5rem, 3rem + 7vw, 9rem);
+  --seccion-l: clamp(6rem, 4rem + 9vw, 12rem);
+
+  /* ------------------------------------------------------------------------
+     6. ANCHOS Y ALTURAS
+     ------------------------------------------------------------------------ */
+  --ancho-contenedor: 72rem;                       /* 1152 px: ancho máximo del contenido */
+  --margen-lateral: clamp(1.25rem, 4vw, 2.5rem);   /* margen a los lados en pantallas pequeñas */
+  /* Relleno lateral que centra el contenido en una sección a sangre:
+     nunca menos que el margen y, en pantallas anchas, lo que sobra del contenedor. */
+  --relleno-contenedor: max(var(--margen-lateral), (100% - var(--ancho-contenedor)) / 2);
+  --ancho-texto: 34.5rem;          /* 552 px: tarjetas de capítulo y entrada del hero */
+  --ancho-lectura: 28rem;          /* párrafos cortos */
+  --ancho-cronologia: 17rem;       /* 272 px: columna de la cronología */
+  --ancho-libro: 24rem;            /* portada del hero (Figma ≈ 345 px + marcos) */
+  --alto-cabecera: 5.5rem;         /* reserva para la cabecera fija (scroll-margin) */
+  --alto-mapa: 42rem;              /* alto del mapa en escritorio (en móvil: 70vh) */
+  --borde: 0.0625rem;              /* 1 px: grosor de todas las líneas */
+  --borde-foco: 0.125rem;          /* 2 px: grosor del anillo de foco */
+  --tactil: 2.75rem;               /* 44 px: área mínima de toque */
+
+  /* ------------------------------------------------------------------------
+     7. RADIOS Y SOMBRAS
+     ------------------------------------------------------------------------ */
+  --radio-s: 0.375rem;     /* piezas del cuaderno, campos */
+  --radio-m: 0.5rem;       /* cabecera, tarjetas (8 px del Figma) */
+  --radio-l: 0.75rem;      /* mapa */
+  --radio-pildora: 62.5rem;/* botones y etiquetas redondeadas */
+  --radio-circulo: 50%;
+
+  --sombra-suave: 0 0.0625rem 0.125rem var(--color-sombra), 0 0.5rem 1.5rem -0.5rem var(--color-sombra);
+  --sombra-libro: 0 2rem 3rem -1.5rem var(--color-sombra), 0 0.5rem 1rem -0.5rem var(--color-sombra);
+  --sombra-panel: -1.5rem 0 3rem -1rem var(--color-sombra);
+
+  /* ------------------------------------------------------------------------
+     8. MOVIMIENTO
+     ------------------------------------------------------------------------ */
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);     /* por defecto: arranca rápido y frena suave */
+  --ease-dramatica: cubic-bezier(0.76, 0, 0.24, 1); /* telones y paneles grandes */
+  --ease-rebote: cubic-bezier(0.34, 1.56, 0.64, 1); /* microinteracciones con rebote */
+
+  --duracion-micro: 150ms;   /* color, opacidad de iconos */
+  --duracion-corta: 250ms;   /* hover de botones */
+  --duracion-media: 400ms;   /* ocultar texto, menú */
+  --duracion-larga: 600ms;   /* revelados */
+  --duracion-epica: 900ms;   /* cargador, entrada del título */
+
+  --velo-suavizado: 25vh;                 /* largo del paso de luz a oscuridad del velo del relato */
+  --escalonado: 80ms;                     /* retardo entre hijos de un revelado */
+  /* Textos y revelados ligados al scroll (js/texto.js). --recorrido-*: cuántas
+     letras (o palabras, o elementos) se mueven a la vez: más = ola más larga y suave. */
+  --suavizado-scroll: 110;                /* ms que tarda la animación en alcanzar al scroll: más = más fluida y perezosa */
+  --recorrido-letras: 10;
+  --recorrido-palabras: 12;
+  --recorrido-escritura: 12;              /* también lo que tarda una letra del relato en teñirse y asentarse */
+  --recorrido-descifrar: 6;
+  --recorrido-revelar: 2;
+
+  /* GESTOS DEL TEXTO (bloque «matiz»): cuánto se mueven las palabras que
+     actúan lo que dicen. Súbelos para un relato más teatral, bájalos (o
+     ponlos a 0) para uno más quieto. */
+  --gesto-recorrido: 0.9em;      /* cuánto caen («baja») o brotan («sube») las letras */
+  --gesto-onda: 0.4em;           /* altura de la ondulación de «fluye» y de «canta» */
+  --gesto-lateral: 1em;          /* desde qué distancia llegan las letras de «junta» */
+  --gesto-giro: 14deg;           /* giro de «seca», «quiebra» y «balancea» */
+  --gesto-brillo: 0.7em;         /* halo de luz de «piensa» y «apaga» */
+  --gesto-desenfoque: 0.35em;    /* desenfoque máximo de «desvanece» */
+  --desplazamiento-revelar: 1.875rem;     /* 30 px: cuánto suben los elementos al revelarse */
+
+  /* ------------------------------------------------------------------------
+     9. CAPAS (z-index) — nunca más de 100
+     ------------------------------------------------------------------------ */
+  --z-detras: -1;       /* fondo de cristal de la cabecera (detrás de su contenido) */
+  --z-fondo: 0;         /* ilustraciones de las escenas */
+  --z-contenido: 1;     /* texto sobre las ilustraciones */
+  --z-encima: 2;        /* elementos sobre su propio panel (marca y botón del menú) */
+  --z-flotante: 10;     /* botón «ocultar texto», marcadores y ficha del mapa */
+  --z-hilo: 40;         /* barra de progreso */
+  --z-cabecera: 50;     /* cabecera fija y su menú móvil */
+  --z-cursor: 90;       /* cursor personalizado */
+  --z-cargador: 95;     /* pantalla de carga */
+  --z-saltar: 100;      /* «Saltar al contenido» siempre por encima */
+}
+
+/* --------------------------------------------------------------------------
+   10. MOVIMIENTO REDUCIDO
+   Si la persona lo pide en su sistema: sin desplazamientos y tiempos cortos.
+   Como todas las hojas usan estos tokens, basta con cambiarlos aquí.
+   (Las animaciones en bucle se desactivan en su propia hoja.)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-corta: 150ms;
+    --duracion-media: 150ms;
+    --duracion-larga: 150ms;
+    --duracion-epica: 150ms;
+    --escalonado: 0ms;
+    --desplazamiento-revelar: 0rem;
+  }
+}

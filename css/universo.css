@@ -1,0 +1,762 @@
+/* ==========================================================================
+   universo.css — Mundo U’wa · 03 · El Universo (#universo)
+   ==========================================================================
+   Autor: Pedro (CSS). Bloques «universo», «mapa», «cronologia» (barra
+   «Mitología») y «glosario».
+   Figma: encabezado 1/3 – 2/3 con borde inferior; rejilla mapa (856 px,
+   flexible) + cronología (272 px = 17 rem).
+   Desviación del Figma (pedida en PLAN.md): el mapa ya no es crema sino
+   TINTA, al estilo gokyo.lu: js/mapa.js pinta curvas de nivel claras sobre
+   oscuro en el canvas. Sus colores salen de los tokens --mapa-* (tokens.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SECCIÓN
+   -------------------------------------------------------------------------- */
+.universo {
+  padding: var(--seccion-l) var(--relleno-contenedor) var(--seccion-m);
+  scroll-margin-top: 0;
+}
+
+/* El encabezado de esta sección lleva línea inferior (Figma) */
+.universo .encabezado-seccion {
+  margin-bottom: var(--espacio-2xl);
+  padding-bottom: var(--espacio-2xl);
+  border-bottom: var(--borde) solid var(--color-borde);
+}
+
+/* Rejilla: mapa arriba y cronología debajo en móvil; en escritorio, lado a lado */
+.universo__rejilla {
+  display: grid;
+  gap: var(--espacio-m);
+}
+
+/* ==========================================================================
+   MAPA
+   Estructura (móvil): rejilla de 3 filas → visor (70vh) + ficha + ayuda;
+   la ficha va debajo del mapa para no tapar el 40 % del visor.
+   Desde 768 px: 2 filas → visor (todo el alto) + ayuda, y la ficha se
+   superpone abajo a la izquierda del visor, por debajo de los marcadores.
+   ========================================================================== */
+.mapa {
+  --color-foco: var(--color-foco-sobre-oscuro);
+  display: grid;
+  grid-template-areas:
+    "visor"
+    "ficha"
+    "zonas"
+    "ayuda"
+    "credito";
+  overflow: hidden;
+  color: var(--color-sobre-oscuro);
+  background-color: var(--mapa-fondo);
+  border-radius: var(--radio-l);
+}
+
+/* Visor: canvas + respaldo + lecturas + marcadores.
+   Sin JS los marcadores están en el flujo: se ven en fila arriba. */
+.mapa__visor {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: visor;
+  gap: var(--espacio-2xs);
+  align-content: flex-start;
+  /* alto propio: el canvas (absoluto) nunca puede hacerlo crecer */
+  height: 70vh;
+  height: 70svh; /* móvil: sin las barras del navegador (vh = respaldo) */
+  min-height: 24rem;
+  padding: 6.5rem var(--espacio-m) var(--espacio-m);
+  cursor: crosshair;
+}
+
+/* Canvas WebGL: invisible hasta que mapa.js añade .mapa--listo */
+.mapa__lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--duracion-epica) var(--ease-salida);
+}
+
+.mapa--listo .mapa__lienzo {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   RESPALDO 2D (sin WebGL): formas del Figma en tonos sobre oscuro
+   - fondo: anillos concéntricos que imitan curvas de nivel
+   - ::before: óvalo sólido grande
+   - ::after: óvalo discontinuo rotado
+   -------------------------------------------------------------------------- */
+.mapa__respaldo {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-radial-gradient(ellipse at 45% 42%, var(--mapa-linea-08) 0 var(--borde), var(--transparente) var(--borde) 1.75rem);
+  transition: opacity var(--duracion-larga) var(--ease-salida),
+              visibility var(--duracion-larga) var(--ease-salida);
+}
+
+/* Zonas reales dibujadas en SVG (mismos colores que en el 3D) */
+.mapa__respaldo-dibujo {
+  position: absolute;
+  inset: 12% 4% 6%;
+  width: 92%;
+  height: 82%;
+}
+
+.mapa__respaldo-zona {
+  fill: var(--zona);
+  fill-opacity: 0.14;
+  stroke: var(--zona);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.mapa__respaldo-zona--parque { --zona: var(--mapa-zona-parque); }
+
+/* El resguardo es el protagonista: relleno y contorno más fuertes */
+.mapa__respaldo-zona--resguardo {
+  --zona: var(--mapa-zona-resguardo);
+  fill-opacity: 0.34;
+  stroke-width: 6;
+}
+
+.mapa__respaldo-nombre {
+  font-family: var(--fuente-titulos);
+  font-size: 3rem;
+  font-style: italic;
+  fill: var(--mapa-linea);
+  text-anchor: middle;
+}
+
+.mapa--listo .mapa__respaldo {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   LECTURAS: coordenadas (arriba izq.) y leyenda de altitud (arriba dcha.)
+   -------------------------------------------------------------------------- */
+.mapa__coordenadas,
+.mapa__altitud {
+  position: absolute;
+  top: var(--espacio-m);
+  z-index: var(--z-flotante);
+  font-size: var(--texto-etiqueta);
+  pointer-events: none;
+}
+
+.mapa__coordenadas {
+  left: var(--espacio-m);
+  font-family: var(--fuente-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-sobre-oscuro);
+}
+
+/* Leyenda: rango de altitud sobre una barra con el degradado de la luz.
+   En móvil va debajo de las coordenadas; desde 768 px, arriba a la derecha. */
+.mapa__altitud {
+  top: calc(var(--espacio-m) + 1.5rem);
+  left: var(--espacio-m);
+  display: grid;
+  gap: var(--espacio-2xs);
+  justify-items: start;
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-etiqueta);
+  color: var(--color-sobre-oscuro-suave);
+}
+
+.mapa__altitud::before {
+  width: 6rem;
+  height: 0.25rem;
+  content: "";
+  background-image: linear-gradient(90deg, var(--mapa-linea-20), var(--mapa-luz), var(--mapa-nieve));
+  border-radius: var(--radio-pildora);
+}
+
+/* --------------------------------------------------------------------------
+   MARCADORES — círculo con «+» y píldora con el nombre (Figma)
+   Con JS, mapa.js escribe --mapa-x / --mapa-y (px) en cada marcador; el
+   desplazamiento −1 rem centra el círculo de 2 rem sobre el punto.
+   No se anima transform: cambia en cada fotograma.
+   -------------------------------------------------------------------------- */
+.mapa__marcador {
+  position: relative;
+  z-index: var(--z-flotante);
+  display: inline-flex;
+  gap: var(--espacio-2xs);
+  align-items: center;
+  padding: 0;
+  color: var(--color-sobre-oscuro);
+  background: none;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  transition: opacity var(--duracion-corta) var(--ease-salida);
+}
+
+.mapa__marcador[style*="--mapa-x"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translate(var(--mapa-x, 0), var(--mapa-y, 0)) translate(-1rem, -50%);
+}
+
+/* Invertido (lo pone mapa.js si la etiqueta se saldría por la derecha):
+   la etiqueta pasa a la izquierda y el punto queda a la derecha, así que el
+   desplazamiento centra el punto desde el borde derecho del marcador. */
+.mapa__marcador--invertido {
+  flex-direction: row-reverse;
+}
+
+.con-js .mapa__marcador--invertido {
+  transform: translate(var(--mapa-x, 0), var(--mapa-y, 0)) translate(calc(-100% + 1rem), -50%);
+}
+
+/* Detrás de la cámara o fuera de encuadre */
+.mapa__marcador--oculto {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.mapa__punto {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1rem;
+  background-color: var(--mapa-fondo);
+  border: var(--borde) solid var(--color-sobre-oscuro);
+  border-radius: var(--radio-circulo);
+  transition: background-color var(--duracion-corta) var(--ease-salida),
+              color var(--duracion-corta) var(--ease-salida),
+              scale var(--duracion-corta) var(--ease-rebote);
+}
+
+.mapa__nombre {
+  padding: 0.4375rem var(--espacio-xs);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-negrita);
+  max-width: 9rem; /* móvil: en dos líneas para que no se corte en el borde */
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: start;
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border-radius: var(--radio-pildora);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Activo: en el Figma el punto va relleno en gris oscuro sobre crema; sobre
+   el mapa tinta se rellena con el acento y lleva halo (no solo color: también
+   cambia el relleno y aparece el anillo). */
+.mapa__marcador--activo .mapa__punto {
+  color: var(--color-sobre-oscuro);
+  background-color: var(--mapa-acento);
+  border-color: var(--mapa-acento);
+  box-shadow: 0 0 0 0.375rem var(--mapa-acento-35);
+}
+
+.mapa__marcador:active .mapa__punto {
+  scale: 0.92;
+}
+
+/* --------------------------------------------------------------------------
+   RÓTULOS DE ZONA — nombre cartográfico sobre el relieve
+   mapa.js escribe --mapa-x / --mapa-y (px, centro de la zona) y añade
+   mapa__rotulo--oculto si la zona se atenúa o queda fuera de encuadre.
+   Versalitas espaciadas en cursiva con el color de la zona y un halo del
+   fondo del mapa para leerse sobre las curvas de nivel. No captura clics.
+   -------------------------------------------------------------------------- */
+.mapa__rotulo {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: var(--z-contenido);
+  display: none;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-medio);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 0.2em var(--mapa-fondo), 0 0 0.5em var(--mapa-fondo), 0 0 1em var(--mapa-fondo);
+  font-variant-caps: small-caps;
+  transform: translate(var(--mapa-x, 0), var(--mapa-y, 0)) translate(-50%, -50%);
+  transition: opacity var(--duracion-media) var(--ease-salida);
+}
+
+/* Solo con el relieve 3D en marcha: antes no tienen posición */
+.mapa--listo .mapa__rotulo {
+  display: block;
+}
+
+/* Crema: en su propio rojo no se leía sobre el relleno */
+.mapa__rotulo--resguardo {
+  color: var(--mapa-linea);
+}
+
+.mapa__rotulo--parque {
+  color: var(--mapa-zona-parque);
+}
+
+.mapa__rotulo--oculto {
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   MAPA DE LOCALIZACIÓN — Colombia, en el hueco sobre la ficha
+   Solo en escritorio (≥ 1024 px): en pantallas menores ese hueco no existe.
+   -------------------------------------------------------------------------- */
+.mapa__pais {
+  position: absolute;
+  top: 3.75rem;
+  left: var(--espacio-m);
+  z-index: var(--z-contenido);
+  display: none;
+  height: 17.5rem;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mapa__pais-contorno {
+  fill: var(--mapa-linea-08);
+  stroke: var(--mapa-linea);
+  stroke-opacity: 0.55;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.mapa__pais-zona {
+  fill: var(--mapa-zona-resguardo);
+}
+
+.mapa__pais-anillo {
+  fill: none;
+  stroke: var(--mapa-zona-resguardo);
+  stroke-width: 2.5;
+}
+
+.mapa__pais-ciudad {
+  fill: var(--mapa-linea);
+}
+
+/* Tamaño en unidades del dibujo (se escala con él) */
+.mapa__pais-nombre {
+  font-family: var(--fuente-texto);
+  font-size: 1.5rem;
+  fill: var(--mapa-linea);
+  paint-order: stroke; /* halo del fondo: se lee aunque cruce la frontera */
+  stroke: var(--mapa-fondo);
+  stroke-width: 5;
+}
+
+.mapa__pais-nombre--zona {
+  font-weight: var(--peso-negrita);
+}
+
+.mapa__pais-nombre--pais {
+  font-family: var(--fuente-titulos);
+  font-size: 2.25rem;
+  font-style: italic;
+  text-anchor: middle;
+}
+
+/* --------------------------------------------------------------------------
+   FICHA — «Ubicación seleccionada»
+   Móvil: en flujo, debajo del visor. Desde 768 px: abajo a la izquierda del
+   visor, con z-index menor que los marcadores (nunca los tapa).
+   -------------------------------------------------------------------------- */
+.mapa__ficha {
+  position: relative;
+  z-index: var(--z-contenido);
+  grid-area: ficha;
+  margin: var(--espacio-s);
+  padding: var(--espacio-s) 1.25rem;
+  color: var(--color-texto);
+  background-color: var(--color-superficie);
+  border-radius: var(--radio-m);
+  box-shadow: var(--sombra-suave);
+  pointer-events: none;
+}
+
+.mapa__ficha-etiqueta {
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+.mapa__ficha-titulo {
+  margin-top: var(--espacio-2xs);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-titulo-s);
+  line-height: var(--interlineado-titulo);
+}
+
+.mapa__ficha-texto {
+  margin-top: var(--espacio-3xs);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-suave);
+}
+
+/* --------------------------------------------------------------------------
+   ZONAS DEL TERRITORIO — leyenda con dos interruptores (aria-pressed)
+   Cada zona tiene su color (--zona, de los tokens --mapa-zona-*):
+   activa = muestra llena; inactiva = muestra hueca y nombre atenuado
+   (no depende solo del color: cambia el relleno).
+   -------------------------------------------------------------------------- */
+.mapa__zonas {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: zonas;
+  gap: var(--espacio-2xs);
+  padding: var(--espacio-xs) var(--espacio-m) 0;
+}
+
+.mapa__zona--resguardo { --zona: var(--mapa-zona-resguardo); }
+.mapa__zona--parque { --zona: var(--mapa-zona-parque); }
+
+.mapa__zona {
+  display: inline-flex;
+  gap: var(--espacio-2xs);
+  align-items: center;
+  min-height: var(--tactil);
+  padding: var(--espacio-2xs) var(--espacio-s);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-mono);
+  color: var(--color-sobre-oscuro-suave);
+  text-align: start;
+  background: none;
+  border: var(--borde) solid var(--color-borde-oscuro);
+  border-radius: var(--radio-pildora);
+  transition: color var(--duracion-corta) var(--ease-salida),
+              border-color var(--duracion-corta) var(--ease-salida),
+              scale var(--duracion-micro) var(--ease-salida);
+}
+
+.mapa__zona:active {
+  scale: 0.96;
+}
+
+.mapa__zona[aria-pressed="true"] {
+  color: var(--color-sobre-oscuro);
+  border-color: var(--color-borde-oscuro-fuerte);
+}
+
+/* Muestra: cuadrito con el color de la zona (hueco si está atenuada) */
+.mapa__zona-muestra {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 0.125rem solid var(--zona);
+  border-radius: 0.1875rem;
+  transition: background-color var(--duracion-corta) var(--ease-salida);
+}
+
+.mapa__zona[aria-pressed="true"] .mapa__zona-muestra {
+  background-color: var(--zona);
+}
+
+/* Ayuda de teclado: franja inferior del mapa */
+.mapa__ayuda {
+  grid-area: ayuda;
+  padding: var(--espacio-xs) var(--espacio-m);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-sobre-oscuro-suave);
+  border-top: var(--borde) solid var(--color-borde-oscuro);
+}
+
+/* Atribución de datos (obligatoria por la licencia ODbL de OpenStreetMap) */
+.mapa__credito {
+  grid-area: credito;
+  padding: 0 var(--espacio-m) var(--espacio-xs);
+  font-size: var(--texto-etiqueta);
+  line-height: 1.5;
+  color: var(--color-sobre-oscuro-suave);
+}
+
+/* ==========================================================================
+   MITOLOGÍA (clases cronologia__*) — cada botón abre el glosario en su
+   término (comun.js). No hay estado activo: solo hover, foco y pulsación.
+   ========================================================================== */
+.cronologia {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-m);
+  background-color: var(--color-superficie-suave);
+  border: var(--borde) solid var(--color-borde);
+  border-radius: var(--radio-m);
+}
+
+/* Es un h3, pero con aspecto de etiqueta (Figma) */
+.cronologia__titulo {
+  margin-bottom: var(--espacio-m);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+.cronologia__lista {
+  flex: 1;
+  margin-bottom: var(--espacio-l);
+  padding: 0;
+  list-style: none;
+}
+
+.cronologia__item {
+  border-top: var(--borde) solid var(--color-borde);
+}
+
+.cronologia__boton {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 1.125rem 0 var(--espacio-m);
+  text-align: start;
+  background: none;
+  border: 0;
+}
+
+.cronologia__boton:active .cronologia__nombre {
+  scale: 0.97;
+}
+
+/* Barra superior en acento que se dibuja al pasar el puntero */
+.cronologia__boton::before {
+  position: absolute;
+  inset: calc(var(--borde) * -1) auto auto 0;
+  width: 100%;
+  height: 0.125rem;
+  content: "";
+  background-color: var(--color-acento);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duracion-media) var(--ease-salida);
+}
+
+.cronologia__numero {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto-suave);
+}
+
+.cronologia__nombre {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-medio);
+  transform-origin: left;
+  transition: translate var(--duracion-corta) var(--ease-salida),
+              scale var(--duracion-micro) var(--ease-salida),
+              color var(--duracion-corta) var(--ease-salida);
+}
+
+/* El glosario se queda al pie de la columna */
+.cronologia__glosario {
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   GLOSARIO — <dialog> modal: panel lateral derecho con fondo atenuado
+   Entra deslizándose donde el navegador soporta @starting-style; en el
+   resto simplemente aparece.
+   ========================================================================== */
+.glosario {
+  width: min(32rem, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 0 0 auto;
+  padding: var(--espacio-l) clamp(1.25rem, 4vw, 2.5rem);
+  color: var(--color-texto);
+  background-color: var(--color-fondo);
+  border: 0;
+  box-shadow: var(--sombra-panel);
+  translate: 100% 0;
+  transition: translate var(--duracion-larga) var(--ease-salida),
+              overlay var(--duracion-larga) allow-discrete,
+              display var(--duracion-larga) allow-discrete;
+}
+
+.glosario[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .glosario[open] {
+    translate: 100% 0;
+  }
+}
+
+.glosario::backdrop {
+  background-color: var(--color-velo);
+  -webkit-backdrop-filter: blur(0.25rem);
+  backdrop-filter: blur(0.25rem);
+}
+
+.glosario__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--espacio-m);
+  border-bottom: var(--borde) solid var(--color-borde);
+}
+
+.glosario__titulo {
+  font-size: var(--texto-titulo-m);
+  line-height: 1;
+}
+
+.glosario__cerrar {
+  display: grid;
+  place-items: center;
+  width: var(--tactil);
+  height: var(--tactil);
+  padding: 0;
+  font-size: 1.25rem;
+  background: none;
+  border: var(--borde) solid var(--color-borde-fuerte);
+  border-radius: var(--radio-circulo);
+  transition: color var(--duracion-corta) var(--ease-salida),
+              background-color var(--duracion-corta) var(--ease-salida),
+              rotate var(--duracion-media) var(--ease-rebote);
+}
+
+.glosario__cerrar:active {
+  scale: 0.94;
+}
+
+.glosario__termino {
+  margin: var(--espacio-m) calc(var(--espacio-2xs) * -1) 0;
+  padding: var(--espacio-3xs) var(--espacio-2xs);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-medio);
+  border-inline-start: 0.125rem solid var(--transparente);
+  border-radius: var(--radio-s);
+  transition: background-color var(--duracion-larga) var(--ease-salida),
+              border-color var(--duracion-larga) var(--ease-salida);
+}
+
+/* Término al que se llega desde «Mitología» (lo pone comun.js): fondo
+   crema más oscuro y filete en acento (no depende solo del color) */
+.glosario__termino--destacado {
+  background-color: var(--color-destacado);
+  border-inline-start-color: var(--color-acento);
+}
+
+.glosario__definicion {
+  padding: var(--espacio-3xs) 0 var(--espacio-m);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-suave);
+  border-bottom: var(--borde) solid var(--color-borde);
+}
+
+/* Nota de la fuente al pie del glosario */
+.glosario__fuente {
+  margin-top: var(--espacio-l);
+  font-size: 0.75rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--color-texto-suave);
+}
+
+/* --------------------------------------------------------------------------
+   HOVER (solo con puntero real)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .mapa__marcador:hover .mapa__punto {
+    scale: 1.12;
+  }
+
+  .mapa__zona:hover {
+    color: var(--color-sobre-oscuro);
+    border-color: var(--zona);
+  }
+
+  .cronologia__boton:hover::before {
+    transform: scaleX(1);
+  }
+
+  .cronologia__boton:hover .cronologia__nombre {
+    color: var(--color-acento);
+    translate: 0.25rem 0;
+  }
+
+  .glosario__cerrar:hover {
+    color: var(--color-sobre-oscuro);
+    background-color: var(--color-texto);
+    rotate: 90deg;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TABLETA (≥ 768 px): el mapa toma alto fijo y la ficha se superpone
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .mapa {
+    grid-template-areas:
+      "visor"
+      "zonas"
+      "ayuda"
+      "credito";
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    height: 70vh;
+    min-height: 28rem;
+  }
+
+  /* el alto lo da la fila de la rejilla */
+  .mapa__visor {
+    height: auto;
+    min-height: 0;
+  }
+
+  .mapa__nombre {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .mapa__ficha {
+    grid-area: visor;
+    align-self: end;
+    justify-self: start;
+    min-width: 12.5rem;
+    max-width: calc(100% - 3rem);
+    margin: var(--espacio-m);
+  }
+
+  .mapa__altitud {
+    top: var(--espacio-m);
+    right: var(--espacio-m);
+    left: auto;
+    justify-items: end;
+  }
+
+  .mapa__visor {
+    padding-top: 4.5rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ESCRITORIO (≥ 1024 px): mapa 42 rem + cronología 17 rem
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .mapa__pais {
+    display: block;
+  }
+
+  .universo__rejilla {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-cronologia);
+  }
+
+  .mapa {
+    height: var(--alto-mapa);
+  }
+}

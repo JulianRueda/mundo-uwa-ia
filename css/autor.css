@@ -1,0 +1,333 @@
+/* ==========================================================================
+   autor.css — Mundo U’wa · 04 · Autor y compra (#autor)
+   ==========================================================================
+   Autor: Pedro (CSS). Bloques «autor», «perfil», «cuaderno» y «compra».
+   Figma v2: tarjeta con retrato estrecho (foto real) + texto; «Cuaderno de
+   proceso» en rejilla bento (pieza principal 2 × 2 + 4) con fotos.
+   La compra (ficha real + enlaces a tiendas) no está en el Figma: sigue el
+   mismo lenguaje (bordes finos, etiquetas, Newsreader para cifras).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SECCIÓN — el ritmo cambia entre bloques (no el mismo hueco en todos)
+   -------------------------------------------------------------------------- */
+.autor {
+  padding: var(--seccion-m) var(--relleno-contenedor) var(--seccion-l);
+  scroll-margin-top: 0;
+}
+
+/* ==========================================================================
+   PERFIL — tarjeta: retrato estrecho (Figma v2: ≈ 355 de 1152 px) + texto
+   Móvil: retrato arriba (4:5, encuadrado arriba para no cortar la cara).
+   ========================================================================== */
+.perfil {
+  display: grid;
+  margin-top: var(--espacio-xl);
+  overflow: hidden;
+  border: var(--borde) solid var(--color-borde);
+  border-radius: var(--radio-m);
+}
+
+/* Contenedor de la foto: la imagen lo cubre entero */
+.perfil__retrato {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background-color: var(--color-retrato);
+}
+
+.perfil__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* Texto: gap fijo entre piezas; el enlace se queda al pie (margin-top: auto) */
+.perfil__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.perfil__titulo {
+  max-width: 13ch;
+  font-size: var(--texto-titulo-m);
+  line-height: 1;
+}
+
+.perfil__texto {
+  max-width: 38rem;
+  font-size: var(--texto-pequeno);
+  line-height: 1.85;
+  color: var(--color-texto-suave);
+}
+
+/* «Conocer el proceso ↗»: línea encima, icono a la derecha, al pie */
+.perfil__enlace {
+  display: flex;
+  gap: var(--espacio-s);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tactil);
+  margin-top: auto;
+  padding-top: var(--espacio-s);
+  font-size: 0.75rem;
+  font-weight: var(--peso-negrita);
+  letter-spacing: var(--tracking-etiqueta);
+  text-decoration: none;
+  text-transform: uppercase;
+  border-top: var(--borde) solid var(--color-borde-fuerte);
+  transition: border-color var(--duracion-corta) var(--ease-salida),
+              translate var(--duracion-media) var(--ease-salida);
+}
+
+.perfil__enlace .icono {
+  font-size: 1rem;
+  transition: transform var(--duracion-corta) var(--ease-rebote);
+}
+
+/* ==========================================================================
+   CUADERNO DE PROCESO — rejilla bento
+   ========================================================================== */
+.cuaderno {
+  margin-top: var(--seccion-s);
+}
+
+.cuaderno__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-s) var(--espacio-l);
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--espacio-l);
+}
+
+.cuaderno__titulo {
+  font-size: var(--texto-titulo-l);
+  line-height: 1;
+}
+
+/* Móvil: dos columnas, la pieza principal a todo el ancho */
+.cuaderno__rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(9rem, auto);
+  gap: var(--espacio-xs);
+  padding: 0;
+  list-style: none;
+}
+
+.cuaderno__pieza {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-retrato);
+  border-radius: var(--radio-s);
+}
+
+.cuaderno__pieza--principal {
+  grid-column: 1 / -1;
+  min-height: 16rem;
+}
+
+/* Foto del boceto: llena la pieza (las fotos son ≈ 3:2; cover recorta) */
+.cuaderno__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--duracion-larga) var(--ease-salida);
+}
+
+/* ==========================================================================
+   COMPRA — ficha real del libro y enlaces a las tiendas
+   (datos y precio publicados en Universilibros; ver PLAN.md)
+   Móvil: una columna. Escritorio (≥ 1024 px): cabecera a la izquierda y
+   ficha + precio + estado + acciones a la derecha.
+   ========================================================================== */
+.compra {
+  display: grid;
+  gap: var(--espacio-m);
+  margin-top: var(--seccion-m);
+  padding-top: var(--seccion-s);
+  border-top: var(--borde) solid var(--color-borde);
+}
+
+.compra__cabecera {
+  margin-bottom: var(--espacio-m);
+}
+
+.compra__titulo {
+  font-size: var(--texto-titulo-m);
+  line-height: 1;
+}
+
+.compra__texto {
+  max-width: var(--ancho-lectura);
+  margin-top: var(--espacio-s);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-suave);
+}
+
+/* Ficha: lista de datos con líneas finas (término | valor) */
+.compra__ficha {
+  margin: 0;
+  border-top: var(--borde) solid var(--color-borde);
+}
+
+.compra__dato {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 30%) minmax(0, 1fr);
+  gap: var(--espacio-s);
+  align-items: baseline;
+  padding-block: var(--espacio-xs);
+  border-bottom: var(--borde) solid var(--color-borde);
+}
+
+.compra__termino {
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+.compra__valor {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+}
+
+/* Precio: el anterior pequeño y tachado; el actual grande en Newsreader */
+.compra__precio {
+  display: grid;
+  gap: var(--espacio-2xs);
+  margin-top: var(--espacio-s);
+}
+
+.compra__precio-cifra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espacio-s);
+  align-items: baseline;
+  font-family: var(--fuente-titulos);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.compra__precio-cifra del {
+  font-size: var(--texto-medio);
+  color: var(--color-texto-suave);
+}
+
+.compra__precio-cifra strong {
+  font-size: var(--texto-titulo-l);
+  font-weight: var(--peso-normal);
+  letter-spacing: var(--tracking-titulo);
+}
+
+.compra__precio-nota {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-texto-suave);
+}
+
+/* Disponibilidad: punto hueco + texto (el mensaje no depende del color) */
+.compra__estado {
+  display: flex;
+  gap: var(--espacio-2xs);
+  align-items: baseline;
+  font-size: var(--texto-pequeno);
+}
+
+.compra__estado::before {
+  flex-shrink: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  content: "";
+  border: var(--borde) solid var(--color-acento);
+  border-radius: var(--radio-circulo);
+}
+
+/* Acciones: píldora a la tienda y, debajo, enlace de línea al catálogo */
+.compra__acciones {
+  display: grid;
+  gap: var(--espacio-m);
+  justify-items: start;
+  margin-top: var(--espacio-s);
+}
+
+.compra__enlace--secundario {
+  justify-self: stretch;
+}
+
+/* --------------------------------------------------------------------------
+   HOVER (solo con puntero real)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .perfil__enlace:hover {
+    border-top-color: var(--color-texto);
+  }
+
+  .perfil__enlace:hover .icono {
+    transform: translate(0.2rem, -0.2rem);
+  }
+
+  /* Acercamiento suave de la foto */
+  .cuaderno__pieza:hover .cuaderno__imagen {
+    scale: 1.04;
+  }
+
+  /* La flecha ↗ se desplaza en diagonal (anula el giro del «+» de boton--linea) */
+  .compra__enlace:hover .boton__icono {
+    transform: translate(0.2rem, -0.2rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TABLETA (≥ 768 px): perfil con retrato estrecho y bento 2 × 2 + 4
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  /* Retrato estrecho (22 rem ≈ 355 px del Figma) a toda la altura de la tarjeta */
+  .perfil {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  }
+
+  .perfil__retrato {
+    aspect-ratio: auto;
+    min-height: 28rem;
+  }
+
+  /* Bento: columnas 527 / 257 / 257 px y filas de 192 px (Figma) */
+  .cuaderno__rejilla {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(12rem, auto);
+  }
+
+  .cuaderno__pieza--principal {
+    grid-row: span 2;
+    grid-column: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ESCRITORIO (≥ 1024 px): compra en dos columnas (cabecera | ficha y precio)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .compra {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    column-gap: var(--espacio-2xl);
+  }
+
+  /* La cabecera ocupa toda la columna izquierda; el resto va a la derecha */
+  .compra__cabecera {
+    grid-row: 1 / span 4;
+    margin-bottom: 0;
+  }
+
+  .compra > :not(.compra__cabecera) {
+    grid-column: 2;
+  }
+}

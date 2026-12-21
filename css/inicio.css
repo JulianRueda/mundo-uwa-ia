@@ -1,0 +1,202 @@
+/* ==========================================================================
+   inicio.css — Mundo U’wa · 01 · Hero (#inicio)
+   ==========================================================================
+   Autor: Pedro (CSS). Bloque «hero».
+   Figma (lienzo 1233 px): rejilla 604 / 484 px con 64 px de separación;
+   H1 de 148 px con la 2.ª línea en cursiva desplazada 44 px; portada
+   inclinada −2,9° sobre un marco sólido (−3°) y otro discontinuo (+3°);
+   «Comenzar el viaje» centrado abajo con una línea vertical de 48 px.
+   Móvil: una columna con la portada debajo del texto.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   CONTENEDOR — sección a sangre; el relleno lateral centra el contenido
+   -------------------------------------------------------------------------- */
+.hero {
+  display: grid;
+  grid-template-areas:
+    "contenido"
+    "libro"
+    "inicio";
+  gap: var(--espacio-2xl);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh; /* móvil: sin las barras del navegador (vh = respaldo) */
+  /* la cabecera flota encima: el hueco superior va dentro de la sección */
+  padding: calc(var(--alto-cabecera) + var(--espacio-xl)) var(--relleno-contenedor) var(--espacio-l);
+  scroll-margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   TEXTOS
+   -------------------------------------------------------------------------- */
+.hero__contenido {
+  grid-area: contenido;
+}
+
+.hero__antetitulo {
+  margin-bottom: var(--espacio-m);
+  letter-spacing: var(--tracking-amplio);
+}
+
+/* «Mundo / U’wa»: líneas casi pegadas y tracking muy negativo (Figma) */
+.hero__titulo {
+  font-size: var(--texto-hero);
+  line-height: var(--interlineado-hero);
+  letter-spacing: var(--tracking-hero);
+  /* compensa el interlineado < 1 para que las letras no se corten arriba */
+  padding-top: 0.12em;
+}
+
+.hero__titulo-linea {
+  display: block;
+}
+
+/* Segunda línea: cursiva y desplazada 44/148 ≈ 0.3 em */
+.hero__titulo-linea--cursiva {
+  padding-inline-start: 0.3em;
+  font-style: italic;
+}
+
+/* Entrada con borde izquierdo: lead + nota */
+.hero__entrada {
+  max-width: var(--ancho-texto);
+  margin-top: var(--espacio-xl);
+  padding-inline-start: var(--espacio-m);
+  border-inline-start: var(--borde) solid var(--color-borde-fuerte);
+}
+
+.hero__lead {
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-lead);
+  line-height: var(--interlineado-lead);
+}
+
+.hero__nota {
+  margin-top: var(--espacio-m);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-suave);
+}
+
+/* --------------------------------------------------------------------------
+   PORTADA — tilt 3D con el puntero
+   comun.js escribe --inclinar-x / --inclinar-y (deg) en .hero__libro.
+   Los marcos van «detrás» (translateZ negativo) y la portada «delante»:
+   al inclinar se separan y da sensación de profundidad.
+   -------------------------------------------------------------------------- */
+.hero__libro {
+  position: relative;
+  grid-area: libro;
+  justify-self: center;
+  /* 86 %: deja sitio a los marcos, que sobresalen un 6 % por cada lado */
+  width: min(86%, var(--ancho-libro));
+  transform: perspective(60rem) rotateX(var(--inclinar-y, 0deg)) rotateY(var(--inclinar-x, 0deg));
+  transform-style: preserve-3d;
+  transition: transform var(--duracion-larga) var(--ease-salida);
+}
+
+/* Marco sólido (−3°) */
+.hero__marco {
+  position: absolute;
+  inset: -4% -6%;
+  border: var(--borde) solid var(--color-borde);
+  transform: translateZ(-2rem) rotate(-3deg);
+}
+
+/* Marco discontinuo (+3°) */
+.hero__marco--discontinuo {
+  border-style: dashed;
+  border-color: var(--color-borde-fuerte);
+  transform: translateZ(-1rem) rotate(3deg);
+}
+
+.hero__imagen {
+  position: relative;
+  width: 100%;
+  box-shadow: var(--sombra-libro);
+  transform: translateZ(1.5rem) rotate(-2.9deg);
+}
+
+/* --------------------------------------------------------------------------
+   «COMENZAR EL VIAJE» — texto + línea vertical: aquí nace «el hilo»
+   -------------------------------------------------------------------------- */
+.hero__inicio {
+  display: inline-flex;
+  flex-direction: column;
+  grid-area: inicio;
+  gap: var(--espacio-s);
+  align-items: center;
+  justify-self: center;
+  padding: var(--espacio-2xs) var(--espacio-s) 0;
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-amplio);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: translate var(--duracion-media) var(--ease-salida);
+}
+
+/* Línea de 48 px; un destello de luz baja por ella en bucle */
+.hero__inicio-linea {
+  position: relative;
+  width: var(--borde);
+  height: 3rem;
+  overflow: hidden;
+  background-color: var(--color-borde-fuerte);
+}
+
+.hero__inicio-linea::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-color: var(--color-texto);
+  transform: translateY(-100%);
+}
+
+/* --------------------------------------------------------------------------
+   MOVIMIENTO (solo si no se pidió reducirlo)
+   - La entrada del título, el antetítulo y el lead la hacen ahora los
+     textos animados (bloque «texto» en layout.css, js/texto.js), que
+     esperan también al telón del cargador.
+   - Destello en bucle de la línea de «Comenzar el viaje».
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hero__inicio-linea::after {
+    animation: hero-destello 2.4s var(--ease-dramatica) 1s infinite;
+  }
+}
+
+@keyframes hero-destello {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   HOVER (solo con puntero real)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .hero__inicio:hover .hero__inicio-linea {
+    background-color: var(--color-texto);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   ESCRITORIO (≥ 1024 px): dos columnas 604 / 484 como en el Figma
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas:
+      "contenido libro"
+      "inicio inicio";
+    grid-template-rows: 1fr auto;
+    column-gap: var(--espacio-2xl);
+    row-gap: var(--espacio-l);
+  }
+
+  .hero__libro {
+    justify-self: center;
+    width: min(88%, var(--ancho-libro));
+  }
+}

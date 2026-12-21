@@ -1,0 +1,497 @@
+/* ==========================================================================
+   historia.css — Mundo U’wa · 02 · La Historia (#historia)
+   ==========================================================================
+   Autor: Pedro (CSS). Bloques «historia», «escena», «relato» y «matiz».
+
+   Orden dentro de #historia (Figma v2, nodo 30:3):
+     1. Banda de título (historia__cabecera), justo bajo la cabecera fija.
+     2. La tira del relato (.escena.relato): el grabado «Mundo Uwa sin fin»
+        a todo el ancho, en 3 tramos apilados sin costuras, con 7 cajas
+        crema de texto encima y un velo de oscuridad que se retira al bajar
+        («de la oscuridad a la luz»: una sola animación de scroll).
+     3. Cierre: enlace al mapa (no se oculta con el texto).
+
+   Bloque «escena» (genérico para toda sección negra):
+   - rejilla de UNA celda: botón, ilustración y contenido se apilan;
+   - .escena__alternar es sticky a 4,5 rem del borde inferior: siempre
+     visible abajo a la derecha mientras la escena está en pantalla;
+   - .escena--texto-oculto (comun.js) oculta .escena__contenido para ver
+     limpia la ilustración.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   CONTENEDOR DE LA SECCIÓN
+   -------------------------------------------------------------------------- */
+.historia {
+  color: var(--color-sobre-oscuro);
+  background-color: var(--color-fondo-oscuro);
+  scroll-margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
+   BANDA DE TÍTULO — «En el principio todo el universo / de los U’wa era
+   oscuridad». Al pulsar «La Historia» queda justo debajo de la cabecera fija
+   (banda corta, ≈ 328 px en el Figma; NO ocupa una pantalla).
+   -------------------------------------------------------------------------- */
+.historia__cabecera {
+  display: grid;
+  gap: var(--espacio-s);
+  justify-items: center;
+  /* hueco para la cabecera flotante + un respiro pequeño */
+  padding: calc(var(--alto-cabecera) + var(--espacio-s)) var(--margen-lateral) var(--espacio-l);
+  text-align: center;
+}
+
+/* Frase sobre caja translúcida (#181c20 al 50 % en el Figma) */
+.historia__frase {
+  max-width: 62rem;
+  padding: var(--espacio-m) clamp(1rem, 4vw, 2.75rem);
+  font-size: var(--texto-frase);
+  line-height: 1.05;
+  color: var(--color-sobre-oscuro);
+  background-color: var(--color-caja-frase);
+  border-radius: var(--radio-m);
+}
+
+/* Segunda línea en cursiva */
+.historia__frase-cursiva {
+  display: block;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   ESCENA — rejilla de una celda con todo apilado
+   -------------------------------------------------------------------------- */
+.escena {
+  --color-foco: var(--color-foco-sobre-oscuro);
+  position: relative;
+  display: grid;
+  grid-template-areas: "escena";
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  color: var(--color-sobre-oscuro);
+  background-color: var(--color-fondo-oscuro);
+}
+
+.escena > * {
+  grid-area: escena;
+}
+
+/* Capa de ilustraciones: por defecto, fija (sticky) detrás del texto */
+.escena__ilustracion {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-fondo);
+  align-self: start;
+  height: 100vh;
+  height: 100svh; /* móvil: sin las barras del navegador (vh = respaldo) */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Contenido de texto (lo que se oculta) */
+.escena__contenido {
+  position: relative;
+  z-index: var(--z-contenido);
+  transition: opacity var(--duracion-media) var(--ease-salida),
+              visibility var(--duracion-media) var(--ease-salida);
+}
+
+/* Estado «texto oculto»: solo queda la ilustración (y el botón) */
+.escena--texto-oculto .escena__contenido {
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   BOTÓN «OCULTAR / MOSTRAR TEXTO» — sticky abajo a la derecha
+   Ocupa todas las filas de la escena para seguir visible hasta el final.
+   -------------------------------------------------------------------------- */
+.escena__alternar {
+  position: sticky;
+  top: calc(100vh - 4.5rem);
+  top: calc(100svh - 4.5rem); /* móvil: sin las barras del navegador (vh = respaldo) */
+  z-index: var(--z-flotante);
+  display: inline-flex;
+  grid-area: 1 / 1 / -1 / -1;
+  gap: var(--espacio-2xs);
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  min-height: var(--tactil);
+  margin-inline-end: var(--margen-lateral);
+  padding: var(--espacio-xs) var(--espacio-s);
+  font-size: var(--texto-etiqueta);
+  font-weight: var(--peso-semi);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--color-sobre-oscuro);
+  background-color: var(--color-boton-flotante);
+  border: var(--borde) solid var(--color-borde-oscuro-fuerte);
+  border-radius: var(--radio-pildora);
+  -webkit-backdrop-filter: blur(0.5rem);
+  backdrop-filter: blur(0.5rem);
+  transition: color var(--duracion-corta) var(--ease-salida),
+              background-color var(--duracion-corta) var(--ease-salida),
+              scale var(--duracion-micro) var(--ease-salida);
+}
+
+.escena__alternar:active {
+  scale: 0.96;
+}
+
+/* Texto oculto: el botón se invierte para que se note el estado.
+   El estado se lee de la clase del contenedor (comun.js no usa aria-pressed). */
+.escena--texto-oculto .escena__alternar {
+  color: var(--color-texto);
+  background-color: var(--color-sobre-oscuro);
+}
+
+.escena__alternar-icono {
+  font-size: 1.125rem;
+}
+
+/* Intercambio de iconos: ojo tachado por defecto, ojo con el texto oculto */
+.escena__alternar-icono--mostrar,
+.escena--texto-oculto .escena__alternar-icono--ocultar {
+  display: none;
+}
+
+.escena--texto-oculto .escena__alternar-icono--mostrar {
+  display: block;
+}
+
+/* Cierre: enlace al mapa, en su propia fila después de la ilustración */
+.escena__cierre {
+  display: flex;
+  grid-area: cierre;
+  justify-content: center;
+  padding: var(--seccion-s) var(--relleno-contenedor) var(--seccion-l);
+}
+
+.escena__cierre .boton {
+  max-width: 24rem;
+}
+
+/* ==========================================================================
+   RELATO — la tira del grabado con los 7 fragmentos del texto
+   Los fragmentos tienen el estilo de los antiguos títulos de capítulo:
+   Newsreader grande en crema, interlineado apretado y línea superior fina.
+
+   Escritorio/tableta (≥ 768 px): la tira va en el flujo a todo el ancho y
+   los fragmentos se colocan encima con --arriba / --izquierda / --ancho,
+   alternando izquierda y derecha como las tarjetas de capítulo.
+   Móvil (< 768 px): los títulos grandes no caben sobre una tira de ~2.100 px,
+   así que cada fragmento ocupa una pantalla (en flujo) y la tira queda
+   fija detrás (sticky) y sube con el scroll (animación ligada al scroll):
+   sigue siendo UNA sola animación que recorre el grabado de arriba abajo.
+   ========================================================================== */
+
+/* Dos filas: tira (con los fragmentos encima) y cierre */
+.relato {
+  grid-template-areas:
+    "escena"
+    "cierre";
+}
+
+/* Por defecto la tira NO es sticky: va en el flujo y marca el alto */
+.relato__tira {
+  position: relative;
+  top: auto;
+  height: auto;
+  overflow: clip; /* recorta el velo; con hidden, el sticky del velo dejaría de funcionar */
+}
+
+/* Los 3 tramos se apilan sin costuras (bloques sin huecos) */
+.relato__tramo,
+.relato__imagen {
+  display: block;
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   VELO DE LUZ — «de la oscuridad a la luz», ligado al scroll
+   Una lámina de sombra pegada a la mitad de la pantalla (sticky): lo que ya
+   ha subido queda iluminado y lo que falta por leer, en penumbra. Al subir
+   vuelve la sombra. La mueve el propio navegador: sin JS y sin repintar la
+   tira en cada fotograma.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .relato__tira::before {
+    position: sticky;
+    top: 50vh;
+    z-index: var(--z-contenido);
+    display: block;
+    height: 100vh;
+    margin-bottom: -100vh; /* no ocupa sitio: los tramos empiezan arriba */
+    content: "";
+    pointer-events: none;
+    background-image: linear-gradient(to bottom, var(--transparente), var(--color-velo-relato) var(--velo-suavizado));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   FRAGMENTOS — móvil primero: uno por pantalla, centrado en vertical
+   -------------------------------------------------------------------------- */
+.relato__fragmento {
+  display: grid;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100svh; /* móvil: sin las barras del navegador (vh = respaldo) */
+  padding: var(--alto-cabecera) var(--margen-lateral) var(--espacio-2xl);
+}
+
+/* Título grande (antiguo capitulo__titulo) con línea superior al 30 %.
+   Legibilidad sobre el grabado blanco y negro: velo tinta translúcido con
+   desenfoque (crema sobre él ≥ 5:1 aunque debajo haya blanco puro) y una
+   sombra de texto suave. El texto sigue siendo seleccionable. */
+.relato__texto {
+  padding: var(--espacio-s) var(--espacio-m) var(--espacio-m);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-relato);
+  line-height: var(--interlineado-ajustado);
+  letter-spacing: var(--tracking-titulo);
+  color: var(--color-sobre-oscuro);
+  text-shadow: 0 0.0625rem 0.75rem var(--color-sombra-texto);
+  text-wrap: balance;
+  background-color: var(--color-fondo-relato); /* sin desenfoque: con este fondo no se notaba y frenaba el scroll */
+  border-top: var(--borde) solid var(--color-borde-oscuro-fuerte);
+  border-radius: 0 0 var(--radio-m) var(--radio-m);
+}
+
+/* Los fragmentos largos usan un tamaño algo menor (siguen siendo títulos) */
+.relato__fragmento--mezcla .relato__texto,
+.relato__fragmento--equilibrio .relato__texto,
+.relato__fragmento--ancestros .relato__texto,
+.relato__fragmento--cantos .relato__texto {
+  font-size: var(--texto-relato-largo);
+}
+
+/* --------------------------------------------------------------------------
+   MÓVIL CON ANIMACIÓN LIGADA AL SCROLL (navegadores que la soportan y sin
+   «reducir movimiento»): la tira se queda fija detrás como una ventana de
+   una pantalla y sus tramos suben mientras pasan los fragmentos.
+   - La línea de tiempo es la propia capa de fragmentos (--relato), elevada
+     a .relato con timeline-scope para que la usen los tramos.
+   - Recorrido = alto real de la tira (100vw × 4096/728, proporción del
+     grabado) menos una pantalla.
+   - El velo queda quieto en la ventana: la mitad de abajo sigue en
+     penumbra, como una línea de lectura.
+   En los demás navegadores la tira queda en el flujo (se ve su comienzo
+   detrás de los primeros fragmentos).
+   -------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .relato {
+      /* recorta los tramos que sobresalen de la ventana fija */
+      overflow: clip;
+      timeline-scope: --relato;
+    }
+
+    .relato__tira {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      overflow: visible;
+    }
+
+    /* la tira ya es una ventana fija: el velo se ancla a su mitad */
+    .relato__tira::before {
+      position: absolute;
+      inset: 50% 0 0;
+      height: auto;
+      margin: 0;
+    }
+
+    .relato__fragmentos {
+      view-timeline: --relato block;
+    }
+
+    .relato__tramo {
+      animation: relato-recorrer linear both;
+      animation-timeline: --relato;
+      animation-range: contain;
+    }
+  }
+}
+
+@keyframes relato-recorrer {
+  to {
+    translate: 0 calc(100svh - 100vw * 4096 / 728);
+  }
+}
+
+/* ==========================================================================
+   MATIZ — el texto actúa lo que cuenta (color + gesto por palabra)
+   Las palabras que nombran un mundo toman su color (tokens --matiz-*) y se
+   mueven como lo que dicen (tokens --gesto-*). Todo va ligado al scroll y se
+   deshace al subir. texto.js escribe:
+     --p       (0–1) en cada letra: 0 = gesto completo y color crema;
+               1 = asentada y con el color de su mundo.
+     --despues (0–1) en las palabras que actúan una vez escritas (balancea,
+               quiebra, canta, apaga): cuánto se ha seguido bajando.
+   Sin JS o con «reducir movimiento» no hay letras: la palabra entera toma
+   su color final y no se mueve.
+   ========================================================================== */
+
+/* Color de cada mundo */
+.matiz--blanco   { --matiz: var(--matiz-blanco); }
+.matiz--rojo     { --matiz: var(--matiz-rojo); }
+.matiz--azul     { --matiz: var(--matiz-azul); }
+.matiz--amarillo { --matiz: var(--matiz-amarillo); }
+.matiz--oscuro   { --matiz: var(--matiz-oscuro); }
+
+/* Mezcla (blanco + rojo) e intermedio (azul + amarillo): sin letras, la
+   palabra toma el tono a medio camino */
+.matiz--mezcla     { --matiz: color-mix(in oklab, var(--matiz-blanco), var(--matiz-rojo)); }
+.matiz--intermedio { --matiz: color-mix(in oklab, var(--matiz-azul), var(--matiz-amarillo)); }
+
+/* Estado final (también sin JS): la palabra en su color. Si solo tiene
+   gesto (sin --matiz), la declaración no es válida y hereda el crema. */
+.matiz {
+  color: var(--matiz);
+}
+
+/* Color: se escribe en crema y se va tiñendo con el de su mundo.
+   Si la palabra no tiene color (solo gesto), la declaración no es válida
+   y la letra hereda el crema. */
+.matiz .texto__letra {
+  color: color-mix(in oklab, var(--matiz) calc(var(--p) * 100%), var(--color-sobre-oscuro));
+}
+
+/* Mezcla: letras alternas blanco / rojo que se funden al asentarse */
+.matiz--mezcla .texto__letra:nth-child(odd) {
+  --matiz: color-mix(in oklab, var(--matiz-blanco) calc(100% - var(--p) * 50%), var(--matiz-rojo));
+}
+
+.matiz--mezcla .texto__letra:nth-child(even) {
+  --matiz: color-mix(in oklab, var(--matiz-rojo) calc(100% - var(--p) * 50%), var(--matiz-blanco));
+}
+
+/* Intermedio: del azul al amarillo a lo largo de las letras (onda suave) */
+.matiz--intermedio .texto__letra {
+  --matiz: color-mix(in oklab, var(--matiz-azul), var(--matiz-amarillo) calc((sin(var(--i, 0) * 0.45) + 1) * 50%));
+}
+
+/* --- Gestos ligados al scroll (bajo .con-js: sin JS no hay letras) -------- */
+
+/* baja: el mundo de arriba cae desde lo alto */
+.con-js .matiz--baja .texto__letra {
+  translate: 0 calc((1 - var(--p)) * var(--gesto-recorrido) * -1);
+}
+
+/* sube: el mundo de abajo brota desde abajo */
+.con-js .matiz--sube .texto__letra {
+  translate: 0 calc((1 - var(--p)) * var(--gesto-recorrido));
+}
+
+/* seca: a golpes (tres escalones), como polvo que se posa */
+.con-js .matiz--seca .texto__letra {
+  rotate: calc(round(up, (1 - var(--p)) * 3, 1) * var(--gesto-giro) / 3);
+  translate: 0 calc(round(up, (1 - var(--p)) * 3, 1) * var(--gesto-recorrido) / -3);
+}
+
+/* fluye: ondula como un líquido y se asienta */
+.con-js .matiz--fluye .texto__letra {
+  translate: 0 calc(sin(var(--i, 0) * 0.8) * (1 - var(--p)) * var(--gesto-onda) * 2);
+}
+
+/* junta: letras pares e impares llegan de lados opuestos y se encuentran */
+.con-js .matiz--junta .texto__letra:nth-child(odd) {
+  translate: calc((1 - var(--p)) * var(--gesto-lateral) * -1) calc((1 - var(--p)) * var(--gesto-onda) * -1);
+}
+
+.con-js .matiz--junta .texto__letra:nth-child(even) {
+  translate: calc((1 - var(--p)) * var(--gesto-lateral)) calc((1 - var(--p)) * var(--gesto-onda));
+}
+
+/* piensa: las letras se encienden una a una (destello a mitad de camino) */
+.con-js .matiz--piensa .texto__letra {
+  filter: brightness(calc(0.35 + var(--p) * 0.65));
+  text-shadow: 0 0 calc(var(--p) * (1 - var(--p)) * 4 * var(--gesto-brillo)) currentcolor;
+}
+
+/* apaga: aparece clara y con halo; al seguir bajando pierde la luz */
+.con-js .matiz--apaga .texto__letra {
+  color: color-mix(in oklab, var(--matiz) calc(var(--despues, 0) * 100%), var(--color-sobre-oscuro));
+  text-shadow: 0 0 calc((1 - var(--despues, 0)) * var(--gesto-brillo)) var(--color-sobre-oscuro);
+}
+
+/* desvanece: se escribe, se desenfoca y queda nítida en el tono oscuro */
+.con-js .matiz--desvanece .texto__letra {
+  filter: blur(calc(var(--p) * (1 - var(--p)) * 4 * var(--gesto-desenfoque)));
+  scale: calc(1 + var(--p) * (1 - var(--p)) * 0.6);
+}
+
+/* --- Gestos con --despues: actúan al seguir bajando, ya escrita la frase --- */
+/* balancea: oscila como una balanza, cada vez menos, hasta quedar en equilibrio */
+.con-js .matiz--balancea {
+  display: inline-block;
+  rotate: calc(sin(var(--despues, 0) * 12.566) * (1 - var(--despues, 0)) * var(--gesto-giro) * 0.4);
+  transform-origin: 50% 100%;
+}
+
+/* quiebra: las letras se desencajan y quedan levemente rotas */
+.con-js .matiz--quiebra .texto__letra {
+  rotate: calc(var(--despues, 0) * var(--giro, 0) * var(--gesto-giro) * 0.5);
+  translate: 0 calc(var(--despues, 0) * var(--caida, 0em));
+}
+
+.matiz--quiebra .texto__letra:nth-child(3n) { --giro: -1; --caida: 0.06em; }
+.matiz--quiebra .texto__letra:nth-child(3n + 1) { --giro: 0.6; --caida: -0.04em; }
+.matiz--quiebra .texto__letra:nth-child(3n + 2) { --giro: 1; --caida: 0.1em; }
+
+/* canta: una onda recorre la palabra y se apaga al salir */
+.con-js .matiz--canta .texto__letra {
+  translate: 0 calc(sin(var(--i, 0) * 0.8 - var(--despues, 0) * 12.566) * sin(var(--despues, 0) * 3.1416) * var(--gesto-onda));
+}
+
+/* --------------------------------------------------------------------------
+   HOVER (solo con puntero real)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) {
+  .escena__alternar:hover {
+    color: var(--color-texto);
+    background-color: var(--color-sobre-oscuro);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TABLETA Y ESCRITORIO (≥ 768 px): fragmentos sobre la tira, en absoluto.
+   Orden y alturas (--arriba, % del alto de la tira) del Figma; anchos de
+   tarjeta (44 %) alternando izquierda (4 %) / derecha (52 %) y el
+   equilibrio al centro. Comprobado sin solapes a 768, 1024, 1440 y 1920 px.
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .relato__fragmentos {
+    position: relative;
+  }
+
+  .relato__fragmento {
+    position: absolute;
+    top: var(--arriba);
+    left: var(--izquierda);
+    display: block;
+    width: 44%;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .relato__fragmento--afuera     { --arriba: 5.97%;  --izquierda: 52%; }
+  .relato__fragmento--arriba     { --arriba: 16.75%; --izquierda: 4%; }
+  .relato__fragmento--abajo      { --arriba: 23.45%; --izquierda: 52%; }
+  .relato__fragmento--mezcla     { --arriba: 35.82%; --izquierda: 4%; }
+  .relato__fragmento--equilibrio { --arriba: 49.35%; --izquierda: 28%; }
+  .relato__fragmento--ancestros  { --arriba: 71.08%; --izquierda: 4%; }
+  .relato__fragmento--cantos     { --arriba: 77.19%; --izquierda: 52%; }
+}
+
+/* --------------------------------------------------------------------------
+   MOVIMIENTO REDUCIDO: sin velo (la ilustración se ve entera)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .relato__tira::after {
+    content: none;
+  }
+}
