@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!--
+    Favicon de Mundo U’wa.
+    Una montaña simple (la Sierra Nevada del Cocuy) en tinta sobre fondo crema,
+    con un pequeño casquete de nieve en la cima.
+    Colores: crema #fcead7 y tinta #1d1d1b (los mismos que css/tokens.css).
+    Los colores van escritos aquí porque un favicon no puede leer las custom properties del CSS.
+  -->
+
+  <!-- Fondo crema con esquinas redondeadas -->
+  <rect width="32" height="32" rx="6" fill="#fcead7"/>
+
+  <!-- Silueta de la montaña: cima principal y un pico menor a la derecha -->
+  <path d="M3 26 13.5 8.5l4.5 7.5 3-4.5L29 26Z" fill="#1d1d1b"/>
+
+  <!-- Nieve de la cima (crema sobre la tinta) -->
+  <path d="M13.5 8.5 16 12.7l-1.4-.9-1.1 1.2-1.1-1.2-1.4.9Z" fill="#fcead7"/>
+</svg>
