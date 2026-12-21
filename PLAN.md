@@ -4,6 +4,40 @@
 > Diseño de referencia (PEC 3): https://www.figma.com/design/britvO6RZilPforhmcZdlu/Pagina-Libro-Mundo-U-wa-Manual?node-id=11-2011
 > Capturas exportadas del Figma: `docs/figma/hero.png`, `docs/figma/historia.png`, `docs/figma/universo-mapa.png`, `docs/figma/epilogo-autor.png`.
 
+## Historial del proyecto
+
+Registro completo, en orden: qué pidió el alumno, qué se hizo y qué se decidió. El detalle de cada etapa está más abajo, en la sección que se indica; las tareas por agente, en `TASK.md`; los cambios desde la publicación, en los commits.
+
+| N.º | Petición o hito | Qué se hizo | Quién | Decisiones y correcciones |
+|---|---|---|---|---|
+| 0 | **Preparación** (17/12/2026) | Definición de los cinco agentes en `.github/agents/` y copia en `.opencode/agents/` | Alumno | Un especialista por tarea: análisis, HTML, CSS, JS y revisión |
+| 1 | **Construir el sitio desde el Figma** con los agentes; ocultar texto en las secciones negras; mapa del Cocuy como gokyo.lu; microinteracciones | Lectura del Figma, dirección de arte y contrato técnico; recursos optimizados; relieve real | Emma | Clases BEM y ganchos fijados antes de programar, para trabajar en paralelo |
+| 2 | **`tokens.css` y todo comentado** | Los valores de diseño pasan a un único archivo | Pedro | Ningún color fuera de `tokens.css` |
+| 3 | **Una sola landing con anclas**, no cuatro páginas | Se redirige a Timmy a mitad del trabajo y se cambia el contrato | Emma, Timmy | Riesgo anotado: un enunciado de la PEC pide «al menos 4 páginas» |
+| 4 | Primera versión completa | `index.html`, siete hojas de estilo, interacciones y mapa 3D con respaldo 2D | Timmy, Pedro, Maria | Corregido: el lienzo del mapa hacía crecer su contenedor sin fin |
+| 5 | **Revisión con la rúbrica** | Fallos por agente, correcciones y segunda pasada | Kevin | Lighthouse móvil 66 → 95 y escritorio 96 → 97; foco del menú, títulos repetidos, navegación partida |
+| 6 | **La frase inicial, justo bajo la cabecera** y no sobre una escena | Banda de título propia | Timmy, Pedro | Se elimina la escena de apertura |
+| 7 | **La historia real, el glosario y las imágenes** del Figma v2, como una sola animación de scroll | Grabado «Mundo U'wa sin fin» en una tira, relato en 7 textos, Mitología, glosario, retrato y cuaderno | Emma, Timmy, Pedro, Maria | Texto copiado sin cambios; el glosario solo define lo que nombra el relato y cita a Ann Osborn (1995) |
+| 8 | **Textos con el estilo de títulos grandes** | Vuelven a Newsreader grande; en móvil, uno por pantalla | Pedro | Fondo oscuro translúcido para poder leer sobre el grabado |
+| 9 | **Precios reales** o enlace a la tienda | Ficha y precio publicados en Universilibros y enlaces de compra | Timmy, Pedro | Se elimina el formulario simulado, con precios inventados, y `js/compra.js` |
+| 10 | **Zonas del territorio U'wa** y textos mucho más animados, como The Boat | Límites reales de OpenStreetMap, relieve ampliado, `js/texto.js` | Emma, Timmy, Maria, Pedro | Sin inventar límites: se cita la fuente y se avisa de que no es la delimitación oficial |
+| 11 | **Color y animación según la historia**; «el resguardo no se ve» | Cada palabra toma el color y el gesto de su mundo; resguardo reforzado y rotulado | Todos | No se veía por tres causas: archivo abierto sin servidor, copias en caché y relleno casi invisible |
+| 12 | **Transiciones más fluidas**, ligadas al scroll y **con vuelta atrás** | Motor de texto rehecho: solo se mueven las letras que entran | Emma | Con la CPU cuatro veces más lenta, el fotograma típico pasa de 174 a 27 ms |
+| 13 | **Mapa de Colombia** como referencia, en escritorio | Contorno de Natural Earth con el resguardo a escala y Bogotá | Emma | Contorno terrestre: el de OpenStreetMap incluye aguas territoriales |
+| 14 | **Publicar en GitHub y Pages** | Repositorio, `.gitignore`, `.gitattributes`, skills del proyecto y web pública | Emma | Correo privado de GitHub en los commits |
+
+Todo, salvo la preparación, se hizo el 21/12/2026.
+
+**Pendiente**
+- Alumno: completar en el README «Cambios realizados manualmente» y «Comparación con el proyecto manual».
+- Repetir Lighthouse: las puntuaciones de la etapa 5 son anteriores al grabado, las zonas y las animaciones.
+- Confirmar con el profesorado la landing única.
+- Exportar el grabado a más resolución (Figma solo entrega 728 px de ancho).
+
+> Las secciones siguientes se conservan como se escribieron en cada momento. Si dos se contradicen, vale la más reciente.
+
+---
+
 ## Emma — Análisis del diseño y coordinación
 
 ### Alcance pedido por el usuario

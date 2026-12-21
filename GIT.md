@@ -2,7 +2,8 @@
 
 ## Repositorio
 - Rama principal: `main` (publicada en GitHub Pages desde la raíz).
-- No se suben archivos innecesarios: `.gitignore` excluye `.DS_Store` y `node_modules/`.
+- [`.gitignore`](.gitignore): deja fuera archivos del sistema, dependencias y la configuración local de Claude Code (las skills del proyecto sí se suben).
+- [`.gitattributes`](.gitattributes): finales de línea LF en todos los equipos, imágenes tratadas como binarios y diffs legibles por tipo de archivo.
 - Los recursos pesados se optimizan antes de subirlos: la portada original (14,6 MB) no está en el repositorio, solo sus versiones WebP/JPG de 640 y 1000 px.
 
 ## Convención de commits

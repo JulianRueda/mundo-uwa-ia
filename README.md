@@ -64,7 +64,8 @@ assets/img/                Portada (WebP/JPG 640 y 1000 px) e imagen Open Graph
 assets/terreno/            Modelo de elevación del Cocuy (PNG Terrarium)
 assets/favicon.svg
 docs/figma/                Capturas del diseño de referencia
-.github/agents/            Los 5 agentes (Emma, Timmy, Pedro, Maria, Kevin)
+.github/agents/            Definición de los 5 agentes (Emma, Timmy, Pedro, Maria, Kevin)
+.claude/skills/            Skills con los ajustes del proyecto (estilo, textos, mapa, publicación)
 ```
 
 ---

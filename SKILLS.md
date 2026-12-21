@@ -1,4 +1,21 @@
-# SKILLS.md — Skills y herramientas de IA utilizadas
+# SKILLS.md — Skills del proyecto y herramientas de IA
+
+Una *skill* es un archivo Markdown con instrucciones para que un agente haga bien una tarea concreta.
+
+## Skills de ajuste (propias de este proyecto)
+
+Definen cómo hacer cada cambio en la web sin romper las decisiones ya tomadas:
+
+| Skill | Cuándo se usa |
+|---|---|
+| [`ajustar-estilo`](.claude/skills/ajustar-estilo/SKILL.md) | Colores, tipografía, espacios y velocidad de las animaciones |
+| [`animar-texto`](.claude/skills/animar-texto/SKILL.md) | Animación, color y gesto de los textos |
+| [`ajustar-mapa`](.claude/skills/ajustar-mapa/SKILL.md) | Zonas, marcadores, relieve y mapa de Colombia |
+| [`revisar-y-publicar`](.claude/skills/revisar-y-publicar/SKILL.md) | Revisión con la rúbrica y publicación en GitHub Pages |
+
+Se escribieron al final del proyecto, a partir de lo aprendido al construirlo.
+
+## Skills y herramientas usadas durante la construcción
 
 Una *skill* es un paquete de instrucciones que se carga en el agente para una tarea concreta. Estas son las que se usaron en este proyecto y para qué.
 
