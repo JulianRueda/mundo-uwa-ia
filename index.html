@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Codificación y adaptación a la pantalla del dispositivo -->
+  <meta charset="UTF-8">
+<!--
+  ==========================================================================
+  index.html — Mundo U’wa · landing de una sola página
+  ==========================================================================
+  Sitio editorial inmersivo de la novela gráfica «Mundo U’wa».
+  Es UNA sola página que se recorre con anclas (#inicio, #historia,
+  #universo, #autor, #compra), en el mismo orden que el diseño de Figma:
+
+    01 · #inicio    Hero: título, portada del libro y «Comenzar el viaje».
+    02 · #historia  Banda de título + la tira del relato: el grabado en linóleo
+                    con los 7 fragmentos del mito encima (una sola animación de scroll).
+                    Botón para ocultar el texto y ver limpia la ilustración.
+    03 · #universo  Mapa 3D de la Sierra Nevada del Cocuy + los tres mundos + mitología + glosario.
+    04 · #autor     Epílogo: perfil del autor, cuaderno de proceso y compra.
+
+  Reparto de trabajo:
+  - HTML (este archivo): Timmy. Clases BEM y ganchos data-* según el
+    «CONTRATO TÉCNICO» de PLAN.md.
+  - CSS: css/tokens.css (todos los colores, tipos, espacios…), base.css,
+    layout.css y una hoja por sección.
+  - JS: js/comun.js (menú, escenas, revelados, parallax, scrollspy, diálogos…),
+    js/mapa.js (mapa 3D, módulo ES) y js/texto.js (textos animados).
+  - Textos animados: data-animar="letras|palabras|escritura|descifrar" en el
+    elemento; js/texto.js trocea su texto (con un duplicado accesible) y el CSS
+    lo anima. Nunca se pone en elementos con enlaces o botones dentro.
+
+  Convenciones:
+  - Clases BEM en español: bloque__elemento--modificador. Sin números en las clases.
+  - Los efectos de JS se enganchan a atributos data-* (nunca a clases de estilo).
+  - Los textos marcados con «TEXTO DE EJEMPLO» deben revisarse con el autor.
+  ==========================================================================
+-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Título y descripción para buscadores -->
+  <title>Mundo U’wa · Novela gráfica sobre el territorio y la memoria</title>
+  <meta name="description" content="Mundo U’wa es una novela gráfica inspirada en la mitología del pueblo tunebo de la Sierra Nevada del Cocuy: recorre su historia, explora el mapa del territorio y conoce al autor.">
+
+  <!-- Open Graph: cómo se ve el enlace al compartirlo en redes. -->
+  <meta property="og:title" content="Mundo U’wa · Novela gráfica">
+  <meta property="og:description" content="Un relato gráfico libre y sugerente a partir de la mitología del pueblo tunebo de la Sierra Nevada del Cocuy.">
+  <!-- Direcciones absolutas: las redes sociales no aceptan rutas relativas.
+       Si cambias el repositorio o el dominio, actualiza og:url y og:image. -->
+  <meta property="og:url" content="https://julianrueda.github.io/mundo-uwa-ia/">
+  <meta property="og:image" content="https://julianrueda.github.io/mundo-uwa-ia/assets/img/og-mundo-uwa.jpg">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+
+  <!-- Favicon en SVG (montaña en tinta sobre crema) -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Conexiones anticipadas: Google Fonts y el CDN de Three.js (mapa 3D) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+  <!-- Estado inicial para el CSS (Maria). Va en línea y antes de las hojas para evitar parpadeos:
+       - con-js: hay JavaScript → el CSS puede ocultar los revelados antes de que aparezcan.
+       - con-cargador: primera visita de la sesión y sin «reducir movimiento» → se muestra el cargador.
+         comun.js lo quita al terminar y guarda la visita en sessionStorage («mundo-uwa-cargador»).
+       El try evita errores si el navegador bloquea sessionStorage (modo privado estricto). -->
+  <script>
+    (() => {
+      'use strict';
+      const raiz = document.documentElement;
+      raiz.classList.add('con-js');
+      try {
+        const primeraVisita = !sessionStorage.getItem('mundo-uwa-cargador');
+        const reducirMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (primeraVisita && !reducirMovimiento) raiz.classList.add('con-cargador');
+      } catch (error) { /* sin sessionStorage: sin cargador */ }
+    })();
+  </script>
+
+  <!-- Tipografías: Newsreader (titulares) y Nunito Sans (texto y etiquetas) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+
+  <!-- Hojas de estilo, en este orden:
+       1. tokens.css   → variables de diseño (cambia aquí colores, tipos, espacios…)
+       2. base.css     → reset, tipografía base, foco visible, utilidades
+       3. layout.css   → cabecera, pie, botones, etiquetas, hilo, cursor, cargador
+       4. una hoja por sección de la landing -->
+  <!-- ?v=13: sube el número en las hojas y los scripts cuando los cambies; así el navegador
+       no reutiliza la copia antigua que guardó en caché. -->
+  <link rel="stylesheet" href="css/tokens.css?v=13">
+  <link rel="stylesheet" href="css/base.css?v=13">
+  <link rel="stylesheet" href="css/layout.css?v=13">
+  <link rel="stylesheet" href="css/inicio.css?v=13">
+  <link rel="stylesheet" href="css/historia.css?v=13">
+  <link rel="stylesheet" href="css/universo.css?v=13">
+  <link rel="stylesheet" href="css/autor.css?v=13">
+
+  <!-- Scripts: se ejecutan cuando el HTML ya está leído (defer / module).
+       texto.js va ANTES de comun.js: trocea los textos con data-animar antes
+       de que comun.js empiece a observar lo que entra en pantalla. -->
+  <script src="js/texto.js?v=13" defer></script>
+  <script src="js/comun.js?v=13" defer></script>
+  <script src="js/mapa.js?v=13" type="module"></script>
+</head>
+<body>
+
+  <!-- ======================================================================
+       SALTAR AL CONTENIDO
+       Primer elemento enfocable: permite a quien usa teclado o lector de
+       pantalla saltarse la cabecera e ir directo al <main>.
+       ====================================================================== -->
+  <a class="saltar" href="#contenido" title="Omitir la navegación e ir directamente al contenido principal">Saltar al contenido</a>
+
+  <!-- ======================================================================
+       SPRITE DE ICONOS (oculto)
+       Cada icono es un <symbol>; se reutiliza en la página con
+       <svg class="icono"><use href="#icono-..."></use></svg>.
+       Los trazos usan currentColor: el icono toma el color del texto.
+       ====================================================================== -->
+  <svg class="visualmente-oculto" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <!-- Más (+): marcadores del mapa y botón del glosario -->
+    <symbol id="icono-mas" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <!-- Flecha diagonal (↗): «Conocer el proceso» -->
+    <symbol id="icono-flecha-diagonal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 17 17 7M8 7h9v9"/>
+    </symbol>
+    <!-- Flecha a la derecha (→): enlaces de avance -->
+    <symbol id="icono-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <!-- Ojo: «Mostrar texto» (visible cuando el texto de una escena está oculto) -->
+    <symbol id="icono-ojo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <!-- Ojo tachado: «Ocultar texto» (estado por defecto de las escenas) -->
+    <symbol id="icono-ojo-tachado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M3 3l18 18"/>
+    </symbol>
+    <!-- Menú (dos líneas): abre la navegación en móvil -->
+    <symbol id="icono-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8h16M4 16h16"/>
+    </symbol>
+    <!-- Cerrar (×): cierra el menú móvil y el glosario -->
+    <symbol id="icono-cerrar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+  </svg>
+
+  <!-- ======================================================================
+       CARGADOR «De la oscuridad a la luz»
+       Pantalla negra con la frase del mito que se abre al cargar.
+       comun.js la muestra solo en la primera visita de la sesión
+       (sessionStorage), se puede saltar con clic o Esc y añade
+       cargador--saliendo para la animación de salida.
+       Es decorativo: aria-hidden="true".
+       ====================================================================== -->
+  <div class="cargador" data-cargador aria-hidden="true">
+    <p class="cargador__frase">En el principio todo era oscuridad</p>
+    <span class="cargador__linea"></span>
+  </div>
+
+  <!-- ======================================================================
+       CABECERA (fija, flotante)
+       - Marca: vuelve al principio (#inicio).
+       - Botón de menú (solo visible en móvil): comun.js alterna
+         cabecera--menu-abierto y aria-expanded. Esc cierra el menú.
+       - Navegación con anclas. comun.js (scrollspy) pone aria-current="true"
+         en el enlace de la sección visible.
+       - Píldora «Comprar»: lleva al formulario de compra (#compra).
+       - comun.js añade cabecera--sobre-oscuro cuando pasa sobre una escena negra.
+       ====================================================================== -->
+  <header class="cabecera" data-cabecera>
+    <a class="cabecera__marca" href="#inicio" title="Volver al principio de la página">Mundo U’wa</a>
+
+    <!-- Botón del menú móvil: muestra el icono de menú o el de cerrar según el estado -->
+    <button class="cabecera__menu-boton" type="button" data-menu-boton aria-expanded="false" aria-controls="menu-principal" title="Abrir o cerrar la navegación">
+      <svg class="icono cabecera__menu-icono cabecera__menu-icono--abrir" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-menu"></use></svg>
+      <svg class="icono cabecera__menu-icono cabecera__menu-icono--cerrar" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-cerrar"></use></svg>
+      <span class="visualmente-oculto">Menú</span>
+    </button>
+
+    <!-- Navegación principal: anclas a las cuatro secciones de la landing -->
+    <nav class="cabecera__nav" id="menu-principal" aria-label="Navegación principal">
+      <ul class="cabecera__lista">
+        <li><a class="cabecera__enlace" href="#inicio" title="Volver a la portada del libro">El Inicio</a></li>
+        <li><a class="cabecera__enlace" href="#historia" title="Leer el relato del origen del universo U’wa">La Historia</a></li>
+        <li><a class="cabecera__enlace" href="#universo" title="Explorar el mapa de la Sierra Nevada del Cocuy">El Universo</a></li>
+        <li><a class="cabecera__enlace" href="#autor" title="Conocer al autor, su proceso y cómo reservar el libro">Autor y Compra</a></li>
+      </ul>
+    </nav>
+
+    <!-- Píldora de compra (efecto magnético con data-magnetico) -->
+    <a class="boton boton--pildora cabecera__comprar" href="#compra" title="Ir a dónde comprar el libro" data-magnetico>
+      <span class="boton__texto">Comprar</span>
+    </a>
+  </header>
+
+  <!-- ======================================================================
+       CONTENIDO PRINCIPAL
+       Destino del enlace «Saltar al contenido».
+       ====================================================================== -->
+  <main id="contenido">
+
+    <!-- ====================================================================
+         01 · INICIO — HERO
+         Columna izquierda: antetítulo, título (único h1), lead y nota.
+         Columna derecha: portada inclinada sobre dos marcos (uno sólido y
+         otro discontinuo). data-inclinar = efecto 3D con el puntero (comun.js).
+         Abajo: «Comenzar el viaje» con la línea vertical que da inicio al «hilo».
+         ==================================================================== -->
+    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+
+      <!-- Textos del hero -->
+      <div class="hero__contenido">
+        <p class="etiqueta hero__antetitulo" data-animar="descifrar">Novela · Territorio · Memoria</p>
+
+        <!-- Título en dos líneas: la segunda en cursiva y desplazada (lo resuelve el CSS) -->
+        <h1 class="hero__titulo" id="hero-titulo" data-animar="letras">
+          <span class="hero__titulo-linea">Mundo</span>
+          <span class="hero__titulo-linea hero__titulo-linea--cursiva">U’wa</span>
+        </h1>
+
+        <!-- Entrada con borde izquierdo: lead + nota -->
+        <div class="hero__entrada">
+          <p class="hero__lead" data-animar="palabras">Esta obra parte de la lectura de la mitología del pueblo tunebo, de la Sierra Nevada del Cocuy, y su interpretación proponiendo un relato gráfico libre y sugerente.</p>
+          <p class="hero__nota" data-animar="palabras">Es al tiempo representación y homenaje.</p>
+        </div>
+      </div>
+
+      <!-- Portada del libro con sus marcos decorativos.
+           Está en la primera pantalla: NO es lazy y tiene fetchpriority="high".
+           <source> con media: el navegador elige la WebP según el ancho de pantalla;
+           el <img> es el respaldo en JPG. -->
+      <div class="hero__libro" data-inclinar>
+        <span class="hero__marco" aria-hidden="true"></span>
+        <span class="hero__marco hero__marco--discontinuo" aria-hidden="true"></span>
+        <picture>
+          <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/portada-1000.webp">
+          <source type="image/webp" srcset="assets/img/portada-640.webp">
+          <img class="hero__imagen" src="assets/img/portada-1000.jpg" srcset="assets/img/portada-640.jpg 640w, assets/img/portada-1000.jpg 1000w" sizes="(min-width: 768px) 30rem, 90vw" width="1000" height="1424" fetchpriority="high" decoding="async" alt="Portada de Mundo U’wa, de Julián Camilo Rueda Ramírez: una figura de pie ante llamas rojas sobre fondo negro">
+        </picture>
+      </div>
+
+      <!-- Invitación a bajar: lleva a la primera escena oscura (#historia) -->
+      <a class="hero__inicio" href="#historia" title="Bajar al comienzo del relato" data-magnetico>
+        <span class="hero__inicio-texto">Comenzar el viaje</span>
+        <span class="hero__inicio-linea" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ====================================================================
+         02 · HISTORIA — EL RELATO DEL ORIGEN (una sola animación de scroll)
+         Contenedor sin fondo propio que agrupa:
+           1. Banda de título (historia__cabecera): la frase del mito, h2 de la
+              sección. Va justo bajo la cabecera y NO es una escena.
+           2. La tira del relato (escena relato): el grabado «Mundo Uwa sin fin»
+              en una sola columna continua, con los 7 fragmentos del relato
+              colocados encima (textos exactos del Figma v2).
+           3. Enlace de cierre hacia el mapa.
+
+         Cómo funciona la escena:
+         - data-escena + data-tema="oscuro": comun.js la reconoce y oscurece la cabecera.
+         - Botón escena__alternar (data-escena-alternar): comun.js alterna
+           escena--texto-oculto en la escena y cambia el texto del botón
+           «Ocultar texto» / «Mostrar texto». La tecla T también lo alterna.
+           Al ocultar el texto desaparecen las 7 cajas y queda el grabado limpio.
+         - «De la oscuridad a la luz»: una sombra pegada a media pantalla (solo CSS)
+           deja iluminado lo leído y en penumbra lo que falta; al subir, vuelve.
+         ==================================================================== -->
+    <section class="historia" id="historia" aria-labelledby="apertura-titulo">
+
+      <!-- ------------------------------------------------------------------
+           BANDA DE TÍTULO DE LA HISTORIA
+           Va justo bajo la cabecera al llegar a #historia (banda de 328 px del Figma,
+           con la frase dentro de su caja). NO es una escena: no tiene ilustración
+           ni botón de ocultar texto. data-tema="oscuro" sirve para que la cabecera
+           cambie a su versión sobre oscuro al pasar por encima.
+           La frase va en dos líneas: la segunda (cursiva) es un span que el CSS pasa a bloque.
+           ------------------------------------------------------------------ -->
+      <header class="historia__cabecera" data-tema="oscuro">
+        <p class="etiqueta etiqueta--clara historia__etiqueta" data-animar="descifrar">02 · La Historia</p>
+        <h2 class="historia__frase" id="apertura-titulo" data-animar="letras">En el principio todo el universo <span class="historia__frase-cursiva">de los U’wa era <span class="matiz matiz--oscuro matiz--apaga">oscuridad</span></span></h2>
+      </header>
+
+      <!-- ------------------------------------------------------------------
+           TIRA DEL RELATO (bloques «escena» + «relato» en el mismo elemento)
+           ------------------------------------------------------------------ -->
+      <div class="escena relato" data-escena data-tema="oscuro" role="group" aria-label="El relato del origen del universo U’wa">
+
+        <!-- Botón ocultar/mostrar el texto del relato -->
+        <button class="escena__alternar" type="button" data-escena-alternar title="Ocultar el texto del relato para ver la ilustración completa (tecla T)">
+          <svg class="icono escena__alternar-icono escena__alternar-icono--ocultar" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-ojo-tachado"></use></svg>
+          <svg class="icono escena__alternar-icono escena__alternar-icono--mostrar" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-ojo"></use></svg>
+          <span class="escena__alternar-texto">Ocultar texto</span>
+        </button>
+
+        <!-- Ilustración: grabado en linóleo «Mundo Uwa sin fin» (728 × 4096 px)
+             cortado en 3 tramos que se apilan sin costuras (inicio, centro, final).
+             El conjunto es UNA imagen para el lector de pantalla (role="img" +
+             aria-label); por eso cada <img> lleva alt="".
+
+             CÓMO CAMBIAR LA ILUSTRACIÓN:
+             1. Exporta tu imagen larga y córtala en tramos del mismo ancho
+                (o usa un solo tramo si pesa poco).
+             2. Guárdalos en assets/img/relato/ en .webp y .jpg.
+             3. Cambia srcset, src, width y height de cada <picture class="relato__tramo">
+                (width/height = medidas reales en píxeles, evitan saltos al cargar).
+             4. Si cambias el dibujo, actualiza el aria-label de abajo y, si hace
+                falta, las posiciones de las cajas de texto en css/historia.css. -->
+        <div class="escena__ilustracion relato__tira" role="img" aria-label="Grabado en linóleo que acompaña el relato: grecas blancas sobre fondo negro, una calavera, un sol amarillo sobre un río azul, una serpiente roja, figuras con mantos y, al final, un fuego rojo.">
+          <picture class="relato__tramo">
+            <source type="image/webp" srcset="assets/img/relato/relato-inicio.webp">
+            <img class="relato__imagen" src="assets/img/relato/relato-inicio.jpg" alt="" width="728" height="1365" loading="lazy" decoding="async">
+          </picture>
+          <picture class="relato__tramo">
+            <source type="image/webp" srcset="assets/img/relato/relato-centro.webp">
+            <img class="relato__imagen" src="assets/img/relato/relato-centro.jpg" alt="" width="728" height="1366" loading="lazy" decoding="async">
+          </picture>
+          <picture class="relato__tramo">
+            <source type="image/webp" srcset="assets/img/relato/relato-final.webp">
+            <img class="relato__imagen" src="assets/img/relato/relato-final.jpg" alt="" width="728" height="1365" loading="lazy" decoding="async">
+          </picture>
+        </div>
+
+        <!-- Fragmentos del relato (texto ocultable): 7 cajas crema sobre la tira.
+             Cada modificador (--afuera, --arriba…) fija su posición en css/historia.css
+             (medidas del Figma en % de la tira). data-revelar: cada caja aparece al
+             llegar a pantalla. Textos copiados tal cual del Figma (incluido «él creo»).
+
+             MATIZ: «el texto actúa lo que cuenta».
+             Las palabras que nombran un mundo o una acción van envueltas en
+             <span class="matiz matiz--COLOR matiz--GESTO">. Mientras se escriben con el
+             scroll, toman su color y se mueven como lo que dicen.
+             - Colores (sacados del grabado): matiz--blanco, --rojo, --azul, --amarillo,
+               --oscuro, --mezcla (blanco y rojo alternos), --intermedio (del azul al amarillo).
+             - Gestos: matiz--baja (cae), --sube (brota), --seca (a golpes), --fluye (ondula),
+               --junta (las letras se encuentran), --piensa (se encienden una a una),
+               --apaga (pierde luz), --desvanece (se desenfoca), y tras escribirse:
+               --balancea, --quiebra, --canta (pocas repeticiones y se paran).
+             Para cambiar una palabra: edita sus clases matiz--… (puede llevar solo color,
+             solo gesto o ambos). Para quitarle el efecto, borra el <span> y deja el texto.
+             Los colores se definen en css/tokens.css y los gestos en css/historia.css.
+             NO cambies el texto de dentro: es el texto exacto del Figma.
+             El color de los personajes (Rurcocá, Sira, los siete ancestros) es una
+             decisión estética, no un significado cultural. -->
+        <div class="escena__contenido relato__fragmentos">
+          <div class="relato__fragmento relato__fragmento--afuera revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">Lo único presente era el mundo de afuera: <span class="matiz matiz--blanco matiz--baja">blanco arriba</span> y <span class="matiz matiz--rojo matiz--sube">rojo abajo</span></p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--arriba revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">El <span class="matiz matiz--blanco matiz--baja">mundo de arriba</span> era lo <span class="matiz matiz--blanco matiz--seca">masculino, asexual y seco;</span></p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--abajo revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura"><span class="matiz matiz--rojo matiz--sube">el de abajo,</span> lo <span class="matiz matiz--rojo matiz--fluye">femenino, menstrual, fértil, húmedo.</span></p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--mezcla revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">El movimiento del universo ocasionó que estos mundos <span class="matiz matiz--mezcla matiz--junta">se tocaran y se mezclaran.</span> Surgieron así los mundos <span class="matiz matiz--azul matiz--fluye">azul</span> y <span class="matiz matiz--amarillo matiz--baja">amarillo:</span> el <span class="matiz matiz--intermedio matiz--junta">mundo intermedio,</span> donde estamos nosotros, los humanos</p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--equilibrio revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">El <span class="matiz matiz--intermedio">mundo intermedio</span> está en un <span class="matiz matiz--balancea">delicado equilibrio</span> entre el <span class="matiz matiz--blanco matiz--baja">blanco</span> y el <span class="matiz matiz--rojo matiz--sube">rojo.</span> Si este universo <span class="matiz matiz--quiebra">se rompiera,</span> el universo <span class="matiz matiz--oscuro matiz--desvanece">desaparecería.</span></p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--ancestros revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">La abuela de los u’wa, <span class="matiz matiz--amarillo matiz--piensa">Rurcocá,</span> le enseñó a <span class="matiz matiz--azul matiz--piensa">Sira,</span> el primero de los u’wa, <span class="matiz matiz--piensa">a pensar.</span> Entonces, él creo <span class="matiz matiz--amarillo matiz--junta">siete ancestros:</span> hombres y mujeres, para con sus <span class="matiz matiz--amarillo matiz--canta">cantos</span> evitaran el <span class="matiz matiz--oscuro matiz--apaga">fin</span> del <span class="matiz matiz--intermedio">mundo intermedio.</span></p>
+          </div>
+          <div class="relato__fragmento relato__fragmento--cantos revelar" data-revelar>
+            <p class="relato__texto" data-animar="escritura">Es gracias a los <span class="matiz matiz--amarillo matiz--canta">cantos</span> de los U’wa que el mundo <span class="matiz matiz--azul matiz--fluye">azul</span> y <span class="matiz matiz--amarillo matiz--baja">amarillo</span> se conservan, el <span class="matiz matiz--rojo matiz--sube">rojo</span> y el <span class="matiz matiz--blanco matiz--baja">blanco</span> se mantienen en su lugar sagrado y el universo pueda <span class="matiz matiz--intermedio matiz--fluye">seguir su curso.</span></p>
+          </div>
+        </div>
+
+        <!-- Cierre de la historia, después de la tira: invita a pasar al mapa.
+             Está fuera de escena__contenido para que no se oculte con el texto. -->
+        <div class="escena__cierre">
+          <a class="boton boton--linea boton--claro" href="#universo" title="Pasar al mapa de la Sierra Nevada del Cocuy" data-magnetico>
+            <span class="boton__texto">Explora el territorio en el mapa</span>
+            <svg class="icono boton__icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-flecha"></use></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03 · UNIVERSO — MAPA DE LA SIERRA NEVADA DEL COCUY
+         Fondo crema. Encabezado de sección + rejilla con el mapa (izquierda)
+         y la barra «Mitología» (derecha).
+         ==================================================================== -->
+    <section class="universo" id="universo" aria-labelledby="universo-titulo">
+
+      <!-- Encabezado: etiqueta + título (2.ª línea en cursiva) + instrucciones -->
+      <header class="encabezado-seccion">
+        <p class="etiqueta encabezado-seccion__etiqueta" data-animar="descifrar">03 · El Universo</p>
+        <h2 class="encabezado-seccion__titulo" id="universo-titulo" data-animar="letras">Un territorio que <span class="encabezado-seccion__titulo-cursiva">también es personaje.</span></h2>
+        <!-- Instrucciones de uso del mapa (redacción propia: revisar si se quiere otro tono) -->
+        <p class="encabezado-seccion__texto" data-animar="palabras">El mapa reproduce el relieve real del territorio, en torno a la Sierra Nevada del Cocuy, a partir de un modelo de elevación. Sobre él se marcan dos zonas con sus límites de OpenStreetMap: el Resguardo Unido U’wa y el Parque Nacional Natural El Cocuy; puedes resaltarlas o atenuarlas desde la leyenda. Mueve el puntero para leer las coordenadas y la zona en la que estás, y elige uno de los tres mundos del relato para ver su ficha. Los nombres de la barra «Mitología» abren el glosario.</p>
+      </header>
+
+      <!-- Rejilla: mapa + mitología -->
+      <div class="universo__rejilla">
+
+        <!-- ----------------------------------------------------------------
+             MAPA (js/mapa.js)
+             - mapa__lienzo: canvas donde Three.js dibuja el relieve 3D.
+             - mapa__respaldo: zonas reales en SVG si el 3D no puede arrancar.
+             - Marcadores: botones con coordenadas (data-lat/lon) para el 3D y
+               posición en % (data-x/y) para el respaldo 2D.
+             - mapa.js añade mapa--listo cuando WebGL arranca.
+             - Relieve: assets/terreno/territorio-uwa-terrarium.png (vista por
+               defecto = todo el territorio). Zonas: assets/terreno/zonas-uwa.json
+               (límites de OpenStreetMap). La leyenda mapa__zonas las resalta o
+               atenúa; mapa__credito da la atribución que exige la licencia ODbL.
+             ---------------------------------------------------------------- -->
+        <div class="mapa" data-mapa role="region" aria-label="Mapa interactivo del territorio U’wa: Sierra Nevada del Cocuy, Resguardo Unido U’wa y Parque Nacional Natural El Cocuy">
+
+          <!-- Visor: canvas, respaldo, lecturas y marcadores -->
+          <div class="mapa__visor">
+            <canvas class="mapa__lienzo" data-mapa-lienzo aria-hidden="true"></canvas>
+            <div class="mapa__respaldo" aria-hidden="true">
+              <!-- Respaldo 2D con los límites REALES (assets/terreno/zonas-uwa.json, simplificados
+                   a 0,5 km). Se ve si el 3D no puede arrancar: sin WebGL, sin conexión o al abrir
+                   index.html con doble clic (el navegador bloquea los módulos en file://). -->
+              <svg class="mapa__respaldo-dibujo" viewBox="26 9 809 1189" focusable="false">
+                <path class="mapa__respaldo-zona mapa__respaldo-zona--parque" d="M96 565L113 568L112 578L130 577L128 587L156 588L138 601L151 615L181 617L153 624L154 643L166 646L163 654L182 649L200 656L168 668L191 683L180 676L174 695L161 680L166 692L161 698L175 706L181 695L183 703L197 696L199 715L236 710L218 726L203 723L202 737L223 739L222 756L242 741L237 757L259 752L243 775L255 783L237 788L238 797L248 806L265 798L276 802L260 801L252 815L226 807L240 826L234 824L233 837L242 841L254 873L248 873L218 827L214 842L225 868L209 863L184 875L180 887L194 892L195 908L205 907L179 915L194 917L194 925L202 922L202 932L182 962L174 990L197 980L197 961L219 965L240 1022L258 1029L261 1040L304 1054L307 1079L300 1092L312 1103L313 1121L331 1137L355 1148L362 1140L371 1153L392 1157L388 1147L402 1159L412 1155L414 1162L423 1161L417 1168L430 1159L423 1159L420 1142L412 1142L423 1103L404 1062L408 1037L401 1024L390 1027L374 1008L375 990L389 963L385 976L395 979L395 990L416 993L421 980L406 983L436 971L468 984L478 1006L491 1005L497 1021L498 1002L507 1004L514 995L505 989L510 981L504 972L528 980L536 970L524 962L536 954L524 934L527 923L546 943L572 940L582 953L600 932L605 951L617 921L609 920L604 931L591 928L589 892L573 876L591 889L618 878L633 894L626 846L638 858L647 847L670 850L675 845L665 841L680 839L674 825L666 830L672 815L654 810L651 800L641 802L646 798L677 809L690 831L695 824L708 830L708 811L726 826L721 818L725 809L712 795L729 788L727 777L736 771L740 752L726 743L743 741L733 732L729 711L735 730L748 729L748 721L759 714L755 706L768 710L767 697L775 697L779 686L772 671L785 663L776 654L790 650L789 638L782 634L778 643L776 631L763 647L764 635L751 638L805 600L799 580L787 575L785 559L780 560L783 553L761 547L768 541L761 518L743 520L732 534L738 522L723 516L673 527L644 507L621 499L603 503L591 487L597 484L583 490L576 458L576 498L555 475L550 444L517 439L462 487L427 496L421 515L370 536L361 510L373 500L365 493L368 474L359 493L348 482L340 487L328 480L315 492L315 479L308 483L307 457L315 440L303 440L334 405L345 363L341 346L323 340L321 305L275 235L233 277L226 334L153 379L163 427L153 458L138 467L127 488L134 522L111 527L105 539L130 569Z"/>
+                <path class="mapa__respaldo-zona mapa__respaldo-zona--resguardo" d="M56 209L81 241L124 255L150 238L183 230L190 236L246 227L277 231L232 277L222 331L232 358L220 373L244 387L249 416L241 436L223 439L224 462L257 481L268 515L252 530L235 573L190 596L235 669L239 689L248 696L277 694L290 704L290 747L317 787L304 827L311 845L285 875L270 877L267 902L283 900L325 916L325 899L335 893L344 865L347 806L373 792L383 758L397 754L422 762L425 720L439 712L468 711L480 679L494 601L521 555L512 528L510 445L518 438L535 441L564 419L578 391L579 354L630 233L604 191L590 203L564 199L547 209L543 192L503 191L400 125L392 139L398 133L381 126L367 95L335 91L341 63L331 69L325 62L301 62L256 89L236 82L207 45L186 52L175 40L161 39L151 53L122 60L119 77L100 91L97 124L78 134L80 165Z"/>
+                <text class="mapa__respaldo-nombre mapa__respaldo-nombre--resguardo" x="464" y="314">Resguardo Unido U’wa</text>
+                <text class="mapa__respaldo-nombre mapa__respaldo-nombre--parque" x="620" y="650">PNN El Cocuy</text>
+              </svg>
+            </div>
+
+            <!-- Rótulos de las zonas sobre el relieve (decorativos: la leyenda ya
+                 nombra las zonas). mapa.js los coloca con --mapa-x/--mapa-y como a
+                 los marcadores y añade mapa__rotulo--oculto cuando la zona se atenúa
+                 o queda fuera de la vista. -->
+            <span class="mapa__rotulo mapa__rotulo--resguardo" data-mapa-rotulo="resguardo" aria-hidden="true">Resguardo Unido U’wa</span>
+            <span class="mapa__rotulo mapa__rotulo--parque" data-mapa-rotulo="parque" aria-hidden="true">PNN El Cocuy</span>
+
+            <!-- Lectura bajo el puntero: coordenadas, altitud y nombre de la zona
+                 si el punto está dentro de una (mapa.js la actualiza) -->
+            <p class="mapa__coordenadas" data-mapa-coordenadas>6°29′ N · 72°18′ O</p>
+
+            <!-- Leyenda del rango de altitud del modelo de elevación del territorio -->
+            <p class="mapa__altitud"><span class="visualmente-oculto">Rango de altitud del mapa:</span> 175 m – 5.330 m</p>
+
+            <!-- MAPA DE LOCALIZACIÓN: dónde está el territorio dentro de Colombia (solo
+                 escritorio, en el hueco sobre la ficha). Contorno del país: Natural Earth
+                 (dominio público). En rojo, el resguardo real a la misma escala. -->
+            <svg class="mapa__pais" viewBox="0 0 343 468" role="img" aria-label="Mapa de Colombia: el Resguardo Unido U’wa está en el nororiente del país, al nororiente de Bogotá">
+              <path class="mapa__pais-contorno" d="M216.0 19.0L198.3 24.4L190.2 37.4L184.7 39.7L177.9 47.4L173.0 56.9L169.1 76.3L159.2 92.8L167.7 91.0L170.4 94.4L175.0 95.1L178.6 108.5L186.3 117.9L187.2 123.4L184.7 126.7L184.0 139.0L186.1 142.0L191.3 143.2L196.9 152.6L221.3 153.8L232.1 151.0L249.0 154.7L268.5 177.7L282.1 175.6L295.0 176.8L312.0 173.1L322.5 176.1L322.7 183.0L313.0 201.3L312.1 222.4L317.5 240.2L327.2 252.6L312.0 269.8L318.7 269.8L330.0 280.9L339.3 313.2L333.6 314.2L332.6 299.9L324.8 288.5L320.4 289.7L309.9 298.7L302.7 292.1L301.0 296.0L303.2 299.5L265.3 298.0L256.8 299.8L256.7 317.7L271.7 318.0L275.8 323.1L276.1 328.8L272.5 329.7L267.3 326.8L251.1 331.0L250.6 350.8L262.8 361.1L263.4 368.1L269.3 380.0L253.6 464.1L243.2 452.5L237.9 453.9L232.2 451.6L250.8 421.7L227.2 408.4L221.7 409.1L213.8 411.5L204.0 406.5L191.0 413.4L171.0 413.2L165.0 410.0L163.9 397.6L155.6 393.8L154.9 387.1L150.9 381.5L134.7 373.8L130.0 363.1L119.3 352.5L92.3 344.5L78.5 334.9L75.3 335.8L72.3 340.5L47.3 336.1L45.3 329.4L40.3 327.0L38.8 323.8L35.3 324.2L21.9 318.1L2.1 302.1L8.5 295.9L14.5 298.0L14.1 281.8L19.0 278.3L28.7 277.6L35.7 271.9L39.7 267.4L39.0 263.0L42.8 262.0L48.4 254.4L56.2 238.8L51.0 239.4L50.6 234.8L48.4 237.9L46.9 229.6L43.8 230.5L48.5 225.4L50.3 216.5L47.9 199.8L43.5 193.9L51.4 187.2L45.3 176.2L48.1 165.2L33.3 147.1L37.6 138.6L37.1 134.1L43.4 137.8L48.6 133.9L48.7 130.3L52.9 126.6L45.0 112.0L47.4 108.0L62.4 123.3L61.2 127.5L64.2 127.7L64.6 117.2L60.5 109.9L78.4 98.5L85.3 88.0L96.1 85.7L94.9 78.0L98.9 64.8L94.1 66.5L101.4 53.6L118.1 39.8L132.4 42.9L127.2 46.7L130.4 49.3L137.6 34.0L160.6 34.7L177.1 23.2L189.5 18.3L193.3 10.0L205.0 3.6L211.1 3.3L217.6 5.9L221.0 13.9Z"/>
+              <path class="mapa__pais-zona" d="M182.9 154.5L184.6 155.7L188.5 155.1L187.4 156.2L187.1 158.6L187.8 159.7L187.2 160.9L188.3 162.2L186.3 164.2L187.5 166.5L188.8 166.9L189.5 169.0L188.2 171.8L189.7 172.2L190.3 169.5L193.6 166.3L194.6 163.2L194.4 160.4L195.7 159.8L197.4 155.1L196.7 154.1L195.3 154.5L191.4 152.8L190.0 151.6L190.1 150.9L188.0 151.5L185.6 150.3L184.1 151.6Z"/>
+              <circle class="mapa__pais-anillo" cx="190.2" cy="161.2" r="22"/>
+              <text class="mapa__pais-nombre mapa__pais-nombre--zona" x="220" y="166">Territorio U’wa</text>
+              <circle class="mapa__pais-ciudad" cx="139.6" cy="216.7" r="4"/>
+              <text class="mapa__pais-nombre" x="150" y="223">Bogotá</text>
+              <text class="mapa__pais-nombre mapa__pais-nombre--pais" x="189" y="300">Colombia</text>
+            </svg>
+
+            <!-- MARCADORES = LOS TRES MUNDOS DEL RELATO.
+                 Son una INTERPRETACIÓN por altitud sobre el relieve real, no lugares
+                 geográficos: arriba la cima, en medio la ladera, abajo el piedemonte.
+                 Ninguno está activo al cargar: la ficha muestra la sierra completa. -->
+
+            <!-- El mundo blanco de arriba → la cima (Ritacuba Blanco, 5.330 m) -->
+            <button class="mapa__marcador" type="button" data-mapa-marcador data-lat="6.4947" data-lon="-72.2981" data-x="43" data-y="61" data-titulo="El mundo blanco de arriba" data-descripcion="Lo masculino, asexual y seco." aria-pressed="false" aria-describedby="mapa-ayuda" title="Ver la ficha del mundo blanco, en la cima">
+              <span class="mapa__punto"><svg class="icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-mas"></use></svg></span>
+              <span class="mapa__nombre">El mundo blanco de arriba</span>
+            </button>
+
+            <!-- El mundo intermedio → ladera media (posición interpretativa) -->
+            <button class="mapa__marcador" type="button" data-mapa-marcador data-lat="6.35" data-lon="-72.15" data-x="51" data-y="72" data-titulo="El mundo intermedio" data-descripcion="Azul y amarillo: donde estamos nosotros, los humanos." aria-pressed="false" aria-describedby="mapa-ayuda" title="Ver la ficha del mundo intermedio, en la ladera">
+              <span class="mapa__punto"><svg class="icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-mas"></use></svg></span>
+              <span class="mapa__nombre">El mundo intermedio</span>
+            </button>
+
+            <!-- El mundo rojo de abajo → piedemonte oriental (posición interpretativa) -->
+            <button class="mapa__marcador" type="button" data-mapa-marcador data-lat="6.15" data-lon="-71.9" data-x="64" data-y="88" data-titulo="El mundo rojo de abajo" data-descripcion="Lo femenino, menstrual, fértil, húmedo." aria-pressed="false" aria-describedby="mapa-ayuda" title="Ver la ficha del mundo rojo, en el piedemonte">
+              <span class="mapa__punto"><svg class="icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-mas"></use></svg></span>
+              <span class="mapa__nombre">El mundo rojo de abajo</span>
+            </button>
+          </div>
+
+          <!-- Ficha: por defecto muestra la sierra; al elegir un mundo, mapa.js
+               cambia título y texto. aria-live="polite" anuncia el cambio. -->
+          <div class="mapa__ficha" data-mapa-ficha aria-live="polite">
+            <p class="mapa__ficha-etiqueta">Colombia</p>
+            <p class="mapa__ficha-titulo" data-ficha-titulo>Sierra Nevada del Cocuy</p>
+            <p class="mapa__ficha-texto" data-ficha-texto>Montaña del origen</p>
+          </div>
+
+          <!-- Leyenda de zonas: interruptores (aria-pressed), las dos activas al cargar.
+               mapa.js resalta o atenúa cada zona y actualiza aria-pressed.
+               mapa__zona-muestra es el cuadrito de color de la zona (decorativo). -->
+          <div class="mapa__zonas" role="group" aria-label="Zonas del territorio">
+            <button class="mapa__zona mapa__zona--resguardo" type="button" data-mapa-zona="resguardo" aria-pressed="true" aria-describedby="mapa-ayuda" title="Resaltar o atenuar el Resguardo Unido U’wa en el mapa">
+              <span class="mapa__zona-muestra" aria-hidden="true"></span>
+              <span class="mapa__zona-nombre">Resguardo Unido U’wa</span>
+            </button>
+            <button class="mapa__zona mapa__zona--parque" type="button" data-mapa-zona="parque" aria-pressed="true" aria-describedby="mapa-ayuda" title="Resaltar o atenuar el Parque Nacional Natural El Cocuy en el mapa">
+              <span class="mapa__zona-muestra" aria-hidden="true"></span>
+              <span class="mapa__zona-nombre">Parque Nacional Natural El Cocuy</span>
+            </button>
+          </div>
+
+          <!-- Ayuda para teclado (marcadores y zonas la enlazan con aria-describedby) -->
+          <p class="mapa__ayuda" id="mapa-ayuda">Con el teclado: usa Tab para recorrer los tres mundos y las zonas de la leyenda; Enter o Espacio abre la ficha de un mundo o resalta y atenúa una zona.</p>
+
+          <!-- Atribución obligatoria de los datos (licencia ODbL de OpenStreetMap) -->
+          <p class="mapa__credito">Límites: © colaboradores de OpenStreetMap (ODbL) · Relieve: Terrain Tiles (AWS · Mapzen) · Colombia: Natural Earth</p>
+        </div>
+
+        <!-- ----------------------------------------------------------------
+             MITOLOGÍA (antes «Cronología»; se conservan las clases cronologia__*
+             para no romper el CSS).
+             Cada botón abre el glosario en su término:
+             data-dialogo-abrir="glosario" + data-termino="…" (= id «termino-…»
+             del <dt> correspondiente). comun.js abre el diálogo y lleva el foco
+             a ese término.
+             ---------------------------------------------------------------- -->
+        <aside class="cronologia" aria-labelledby="cronologia-titulo">
+          <h3 class="cronologia__titulo" id="cronologia-titulo">Mitología</h3>
+          <ol class="cronologia__lista">
+            <li class="cronologia__item">
+              <button class="cronologia__boton" type="button" data-dialogo-abrir="glosario" data-termino="rurcoca" aria-haspopup="dialog" title="Leer en el glosario quién es Rurcocá">
+                <span class="cronologia__numero">01</span>
+                <span class="cronologia__nombre">Rurcocá</span>
+              </button>
+            </li>
+            <li class="cronologia__item">
+              <button class="cronologia__boton" type="button" data-dialogo-abrir="glosario" data-termino="sira" aria-haspopup="dialog" title="Leer en el glosario quién es Sira">
+                <span class="cronologia__numero">02</span>
+                <span class="cronologia__nombre">Sira</span>
+              </button>
+            </li>
+            <li class="cronologia__item">
+              <button class="cronologia__boton" type="button" data-dialogo-abrir="glosario" data-termino="mundo-blanco" aria-haspopup="dialog" title="Leer en el glosario qué es el mundo de arriba">
+                <span class="cronologia__numero">03</span>
+                <span class="cronologia__nombre">Mundo Blanco</span>
+              </button>
+            </li>
+            <li class="cronologia__item">
+              <button class="cronologia__boton" type="button" data-dialogo-abrir="glosario" data-termino="mundo-rojo" aria-haspopup="dialog" title="Leer en el glosario qué es el mundo de abajo">
+                <span class="cronologia__numero">04</span>
+                <span class="cronologia__nombre">Mundo Rojo</span>
+              </button>
+            </li>
+            <li class="cronologia__item">
+              <button class="cronologia__boton" type="button" data-dialogo-abrir="glosario" data-termino="mundo-intermedio" aria-haspopup="dialog" title="Leer en el glosario qué son los mundos azul y amarillo">
+                <span class="cronologia__numero">05</span>
+                <span class="cronologia__nombre">Mundo Intermedio</span>
+              </button>
+            </li>
+          </ol>
+
+          <!-- Abre el glosario completo, desde el principio (comun.js → showModal) -->
+          <button class="boton boton--linea cronologia__glosario" type="button" data-dialogo-abrir="glosario" aria-haspopup="dialog" title="Ver todas las definiciones de los términos del relato">
+            <span class="boton__texto">Abrir glosario</span>
+            <svg class="icono boton__icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-mas"></use></svg>
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         04 · AUTOR — EPÍLOGO
+         Perfil del autor, cuaderno de proceso y formulario de compra.
+         ==================================================================== -->
+    <div class="autor" id="autor" role="group" aria-label="Autor y compra">
+
+      <!-- Encabezado de la sección (solo la etiqueta del Figma) -->
+      <header class="encabezado-seccion">
+        <p class="etiqueta encabezado-seccion__etiqueta" data-animar="descifrar">04 · Epílogo</p>
+      </header>
+
+      <!-- ------------------------------------------------------------------
+           PERFIL — tarjeta: retrato (columna estrecha) + texto
+           ------------------------------------------------------------------ -->
+      <article class="perfil" aria-labelledby="perfil-titulo">
+
+        <!-- Retrato del autor. Fuera de la primera pantalla: loading="lazy".
+             <source> con media: WebP de 720 px desde 768 px de ancho, de 400 px en móvil;
+             el <img> en JPG es el respaldo. Para cambiar la foto, sustituye los
+             archivos assets/img/retrato-autor-720|400.webp|jpg (mismas medidas
+             o actualiza width/height). -->
+        <figure class="perfil__retrato">
+          <picture>
+            <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/retrato-autor-720.webp">
+            <source type="image/webp" srcset="assets/img/retrato-autor-400.webp">
+            <img class="perfil__imagen" src="assets/img/retrato-autor-720.jpg" srcset="assets/img/retrato-autor-400.jpg 400w, assets/img/retrato-autor-720.jpg 720w" sizes="(min-width: 768px) 22rem, 90vw" width="720" height="1082" loading="lazy" decoding="async" alt="Retrato de Julián Camilo Rueda Ramírez">
+          </picture>
+        </figure>
+
+        <!-- Texto del perfil: biografía exacta del Figma v2
+             (se respeta «Banco de la Republica» tal cual aparece en el Figma). -->
+        <div class="perfil__cuerpo">
+          <p class="etiqueta perfil__etiqueta" data-animar="descifrar">Sobre el autor</p>
+          <h2 class="perfil__titulo" id="perfil-titulo" data-animar="letras">La mirada detrás del mundo.</h2>
+          <p class="perfil__texto" data-animar="palabras">Este libro nació a partir de la investigación gráfica sobre la cultura U’wa realizada por estudiantes de tercer semestre de la Facultad de Diseño Gráfico de la Universidad Santo Tomás. El relato está basado en el libro “<cite>Las Cuatro Estaciones</cite>” de la investigadora Ann Osborn, resultado de su trabajo de campo con la comunidad U’wa en 1988 y publicado por el Banco de la Republica en 1995.</p>
+          <p class="perfil__texto" data-animar="palabras">La narración gráfica fue realizada con la técnica de grabado en linóleo</p>
+          <a class="perfil__enlace" href="#cuaderno" title="Ver los bocetos y las planchas del cuaderno" data-magnetico>
+            Conocer el proceso
+            <svg class="icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-flecha-diagonal"></use></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- ------------------------------------------------------------------
+           CUADERNO DE PROCESO — rejilla tipo bento (1 pieza grande + 4)
+           5 fotos reales de los bocetos y las planchas de linóleo.
+           Cada <picture>: WebP de 1200 px desde 768 px de ancho, de 640 px en
+           móvil, y JPG de respaldo. loading="lazy" (fuera de la primera pantalla).
+           data-revelar en la rejilla: las piezas aparecen escalonadas.
+           Para cambiar una foto: sustituye sus archivos en assets/img/cuaderno/
+           y actualiza width, height y alt.
+           ------------------------------------------------------------------ -->
+      <section class="cuaderno" id="cuaderno" aria-labelledby="cuaderno-titulo">
+        <div class="cuaderno__cabecera">
+          <h2 class="cuaderno__titulo" id="cuaderno-titulo" data-animar="letras">Cuaderno de proceso</h2>
+          <p class="etiqueta cuaderno__nota" data-animar="descifrar">Bocetos · mapas · símbolos</p>
+        </div>
+
+        <ul class="cuaderno__rejilla revelar" data-revelar>
+          <!-- Pieza principal (grande, a la izquierda) -->
+          <li class="cuaderno__pieza cuaderno__pieza--principal">
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/cuaderno/boceto-principal-1200.webp">
+              <source type="image/webp" srcset="assets/img/cuaderno/boceto-principal-640.webp">
+              <img class="cuaderno__imagen" src="assets/img/cuaderno/boceto-principal-1200.jpg" width="1200" height="788" loading="lazy" decoding="async" alt="Cuaderno abierto con un boceto a color: un rostro de perfil del que salen grecas y, en la otra página, una laguna con una roca entre montañas, sobre las planchas de linóleo grabadas.">
+            </picture>
+          </li>
+          <li class="cuaderno__pieza">
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/cuaderno/boceto-cuatro-figuras-1200.webp">
+              <source type="image/webp" srcset="assets/img/cuaderno/boceto-cuatro-figuras-640.webp">
+              <img class="cuaderno__imagen" src="assets/img/cuaderno/boceto-cuatro-figuras-1200.jpg" width="1200" height="788" loading="lazy" decoding="async" alt="Boceto a lápiz de cuatro figuras con mantos tejidos de grecas, sobre las planchas de linóleo.">
+            </picture>
+          </li>
+          <li class="cuaderno__pieza">
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/cuaderno/boceto-serpiente-1200.webp">
+              <source type="image/webp" srcset="assets/img/cuaderno/boceto-serpiente-640.webp">
+              <img class="cuaderno__imagen" src="assets/img/cuaderno/boceto-serpiente-1200.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Boceto a lápiz con un sol, una serpiente de cabeza fiera entre grecas y una figura con máscara.">
+            </picture>
+          </li>
+          <li class="cuaderno__pieza">
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/cuaderno/boceto-montana-1200.webp">
+              <source type="image/webp" srcset="assets/img/cuaderno/boceto-montana-640.webp">
+              <img class="cuaderno__imagen" src="assets/img/cuaderno/boceto-montana-1200.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Boceto a lápiz de un rostro con cuerpo tejido entre grecas y un camino que baja hacia una montaña rodeada de casas.">
+            </picture>
+          </li>
+          <li class="cuaderno__pieza">
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/cuaderno/boceto-siete-figuras-1200.webp">
+              <source type="image/webp" srcset="assets/img/cuaderno/boceto-siete-figuras-640.webp">
+              <img class="cuaderno__imagen" src="assets/img/cuaderno/boceto-siete-figuras-1200.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Boceto a lápiz de siete figuras alrededor de un círculo con una llama, entre grecas.">
+            </picture>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           COMPRA — dónde conseguir el libro (datos reales, sin formulario)
+           Datos verificados en la ficha de Universilibros
+           (https://www.universilibros.com/libro/mundo-u-wa), consultada el
+           21/12/2026: primera edición 2019, tapa dura 18 × 26 cm, Ediciones USTA,
+           ISBN 978-958-782-214-4, antes COP $45.000 y ahora COP $40.500 (−10 %),
+           figura como no disponible. La tienda de Ediciones USTA no se pudo
+           verificar (bloquea el acceso automatizado): solo se enlaza su catálogo.
+           Si cambian el precio o la disponibilidad, actualiza este bloque y la fecha.
+           Los enlaces son externos: se abren en otra pestaña (target="_blank"
+           + rel="noreferrer") y lo avisan con texto visualmente oculto.
+           ------------------------------------------------------------------ -->
+      <section class="compra" id="compra" aria-labelledby="compra-titulo">
+        <div class="compra__cabecera">
+          <h2 class="compra__titulo" id="compra-titulo" data-animar="letras">Llévate el libro</h2>
+          <p class="compra__texto" data-animar="palabras">Mundo U’wa está publicado por Ediciones USTA. Estos son sus datos y las tiendas donde se vende.</p>
+        </div>
+
+        <!-- Ficha del libro: término + valor -->
+        <dl class="compra__ficha">
+          <div class="compra__dato">
+            <dt class="compra__termino">Edición</dt>
+            <dd class="compra__valor">Primera, 2019</dd>
+          </div>
+          <div class="compra__dato">
+            <dt class="compra__termino">Formato</dt>
+            <dd class="compra__valor">Tapa dura, 18 × 26 cm</dd>
+          </div>
+          <div class="compra__dato">
+            <dt class="compra__termino">Editorial</dt>
+            <dd class="compra__valor">Universidad Santo Tomás · Ediciones USTA</dd>
+          </div>
+          <div class="compra__dato">
+            <dt class="compra__termino">ISBN</dt>
+            <dd class="compra__valor">978-958-782-214-4</dd>
+          </div>
+        </dl>
+
+        <!-- Precio publicado: el anterior tachado (<del>) y el actual destacado (<strong>) -->
+        <div class="compra__precio">
+          <p class="compra__precio-cifra"><del>COP $45.000</del> <strong>COP $40.500</strong></p>
+          <p class="compra__precio-nota">Precio publicado en Universilibros (10 % de descuento), consultado el 21 de diciembre de 2026. Puede cambiar.</p>
+        </div>
+
+        <!-- Disponibilidad en la fecha de consulta -->
+        <p class="compra__estado">En este momento figura como no disponible: en la tienda puedes pedir que te avisen cuando vuelva.</p>
+
+        <!-- Enlaces a las tiendas (externos) -->
+        <div class="compra__acciones">
+          <a class="boton boton--pildora compra__enlace" href="https://www.universilibros.com/libro/mundo-u-wa" target="_blank" rel="noreferrer" title="Abrir la ficha del libro en la tienda Universilibros" data-magnetico>
+            <span class="boton__texto">Comprar en Universilibros</span>
+            <svg class="icono boton__icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-flecha-diagonal"></use></svg>
+            <span class="visualmente-oculto">(se abre en otra pestaña)</span>
+          </a>
+          <a class="boton boton--linea compra__enlace compra__enlace--secundario" href="https://ediciones.usta.edu.co/index.php/publicaciones/titulos-disponibles" target="_blank" rel="noreferrer" title="Ver los títulos disponibles de la editorial de la Universidad Santo Tomás" data-magnetico>
+            <span class="boton__texto">Catálogo de Ediciones USTA</span>
+            <svg class="icono boton__icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-flecha-diagonal"></use></svg>
+            <span class="visualmente-oculto">(se abre en otra pestaña)</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================
+         GLOSARIO (diálogo modal)
+         Solo define lo que nombra el relato, con sus propias palabras.
+         Se abre con «Abrir glosario» o con los botones de «Mitología»
+         (data-dialogo-abrir="glosario" + data-termino) y se cierra con el
+         botón data-dialogo-cerrar o con Esc (nativo de <dialog>).
+         Cada <dt> lleva id="termino-…" (el valor de data-termino) y
+         tabindex="-1" para que comun.js pueda llevarle el foco.
+         ==================================================================== -->
+    <dialog class="glosario" id="glosario" aria-labelledby="glosario-titulo">
+      <div class="glosario__cabecera">
+        <h2 class="glosario__titulo" id="glosario-titulo">Glosario</h2>
+        <button class="glosario__cerrar" type="button" data-dialogo-cerrar title="Cerrar el glosario y volver al mapa">
+          <svg class="icono" width="24" height="24" aria-hidden="true" focusable="false"><use href="#icono-cerrar"></use></svg>
+          <span class="visualmente-oculto">Cerrar</span>
+        </button>
+      </div>
+
+      <!-- Lista de términos y definiciones -->
+      <dl class="glosario__lista">
+        <dt class="glosario__termino" id="termino-uwa" tabindex="-1">U’wa</dt>
+        <dd class="glosario__definicion">Pueblo de la Sierra Nevada del Cocuy cuyo universo narra este relato; también llamados tunebo.</dd>
+
+        <dt class="glosario__termino" id="termino-oscuridad" tabindex="-1">Oscuridad</dt>
+        <dd class="glosario__definicion">En el principio, todo el universo de los U’wa era oscuridad.</dd>
+
+        <dt class="glosario__termino" id="termino-mundo-blanco" tabindex="-1">Mundo blanco (el mundo de arriba)</dt>
+        <dd class="glosario__definicion">Uno de los mundos de afuera presentes al principio: lo masculino, asexual y seco.</dd>
+
+        <dt class="glosario__termino" id="termino-mundo-rojo" tabindex="-1">Mundo rojo (el mundo de abajo)</dt>
+        <dd class="glosario__definicion">El otro mundo de afuera: lo femenino, menstrual, fértil y húmedo.</dd>
+
+        <dt class="glosario__termino" id="termino-mundo-intermedio" tabindex="-1">Mundo intermedio (los mundos azul y amarillo)</dt>
+        <dd class="glosario__definicion">Surgió cuando el movimiento del universo hizo que el blanco y el rojo se tocaran y se mezclaran; es donde estamos los humanos. Vive en un delicado equilibrio entre el blanco y el rojo: si se rompiera, el universo desaparecería.</dd>
+
+        <dt class="glosario__termino" id="termino-rurcoca" tabindex="-1">Rurcocá</dt>
+        <dd class="glosario__definicion">La abuela de los U’wa; enseñó a Sira a pensar.</dd>
+
+        <dt class="glosario__termino" id="termino-sira" tabindex="-1">Sira</dt>
+        <dd class="glosario__definicion">El primero de los U’wa; aprendió a pensar de Rurcocá y creó a los siete ancestros.</dd>
+
+        <dt class="glosario__termino" id="termino-siete-ancestros" tabindex="-1">Siete ancestros</dt>
+        <dd class="glosario__definicion">Hombres y mujeres creados por Sira para que, con sus cantos, evitaran el fin del mundo intermedio.</dd>
+
+        <dt class="glosario__termino" id="termino-cantos" tabindex="-1">Cantos</dt>
+        <dd class="glosario__definicion">El rito de los U’wa gracias al cual el mundo azul y amarillo se conserva, el rojo y el blanco se mantienen en su lugar sagrado y el universo puede seguir su curso.</dd>
+
+        <dt class="glosario__termino" id="termino-sierra-nevada-del-cocuy" tabindex="-1">Sierra Nevada del Cocuy</dt>
+        <dd class="glosario__definicion">Macizo de la cordillera Oriental, entre Boyacá y Arauca. Su cima más alta, el Ritacuba Blanco, ronda los 5.330 m.</dd>
+      </dl>
+
+      <!-- Fuente de las definiciones -->
+      <p class="glosario__fuente">Definiciones tomadas del relato de <cite>Mundo U’wa</cite>, basado en <cite>Las Cuatro Estaciones</cite> de Ann Osborn (Banco de la República, 1995).</p>
+    </dialog>
+  </main>
+
+  <!-- ======================================================================
+       PIE
+       Marca, navegación de anclas repetida y crédito.
+       ====================================================================== -->
+  <footer class="pie">
+    <p class="pie__marca">Mundo U’wa</p>
+
+    <nav class="pie__nav" aria-label="Navegación del pie">
+      <ul class="pie__lista">
+        <li><a class="pie__enlace" href="#inicio" title="Volver al inicio desde el pie">El Inicio</a></li>
+        <li><a class="pie__enlace" href="#historia" title="Volver a leer el relato desde el pie">La Historia</a></li>
+        <li><a class="pie__enlace" href="#universo" title="Volver al mapa del territorio desde el pie">El Universo</a></li>
+        <li><a class="pie__enlace" href="#autor" title="Volver al epílogo del autor desde el pie">Autor y Compra</a></li>
+      </ul>
+    </nav>
+
+    <p class="pie__texto">Una experiencia editorial inmersiva · 2025</p>
+  </footer>
+
+  <!-- ======================================================================
+       HILO
+       Línea vertical de 1 px que recorre todo el sitio (barra de progreso
+       de lectura). La anima el CSS/JS. Decorativa: aria-hidden.
+       ====================================================================== -->
+  <div class="hilo" aria-hidden="true"></div>
+</body>
+</html>
