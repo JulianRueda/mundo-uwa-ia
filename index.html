@@ -78,30 +78,31 @@
   </script>
 
   <!-- Tipografías: Newsreader (titulares) y Nunito Sans (texto y etiquetas) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 
   <!-- Hojas de estilo, en este orden:
        1. tokens.css   → variables de diseño (cambia aquí colores, tipos, espacios…)
        2. base.css     → reset, tipografía base, foco visible, utilidades
        3. layout.css   → cabecera, pie, botones, etiquetas, hilo, cursor, cargador
        4. una hoja por sección de la landing -->
-  <!-- ?v=19: sube el número en las hojas y los scripts cuando los cambies; así el navegador
+  <!-- ?v=21: sube el número en las hojas y los scripts cuando los cambies; así el navegador
        no reutiliza la copia antigua que guardó en caché. -->
-  <link rel="stylesheet" href="css/tokens.css?v=19">
-  <link rel="stylesheet" href="css/base.css?v=19">
-  <link rel="stylesheet" href="css/layout.css?v=19">
-  <link rel="stylesheet" href="css/inicio.css?v=19">
-  <link rel="stylesheet" href="css/historia.css?v=19">
-  <link rel="stylesheet" href="css/universo.css?v=19">
-  <link rel="stylesheet" href="css/autor.css?v=19">
+  <link rel="stylesheet" href="css/tokens.css?v=21">
+  <link rel="stylesheet" href="css/base.css?v=21">
+  <link rel="stylesheet" href="css/layout.css?v=21">
+  <link rel="stylesheet" href="css/inicio.css?v=21">
+  <link rel="stylesheet" href="css/historia.css?v=21">
+  <link rel="stylesheet" href="css/universo.css?v=21">
+  <link rel="stylesheet" href="css/autor.css?v=21">
 
   <!-- Scripts: se ejecutan cuando el HTML ya está leído (defer / module).
        texto.js va ANTES de comun.js: trocea los textos con data-animar antes
        de que comun.js empiece a observar lo que entra en pantalla. -->
-  <script src="js/texto.js?v=19" defer></script>
-  <script src="js/comun.js?v=19" defer></script>
-  <script src="js/libro.js?v=19" defer></script>
-  <script src="js/mapa.js?v=19" type="module"></script>
+  <script src="js/texto.js?v=21" defer></script>
+  <script src="js/comun.js?v=21" defer></script>
+  <script src="js/libro.js?v=21" defer></script>
+  <script src="js/grosor.js?v=21" defer></script>
+  <script src="js/mapa.js?v=21" type="module"></script>
 </head>
 <body>
 

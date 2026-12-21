@@ -250,6 +250,8 @@
   --escalonado: 80ms;                     /* retardo entre hijos de un revelado */
   /* Textos y revelados ligados al scroll (js/texto.js). --recorrido-*: cuántas
      letras (o palabras, o elementos) se mueven a la vez: más = ola más larga y suave. */
+  --peso-cerca: 760;                      /* grosor de la letra bajo el ratón (Newsreader variable: 400 a 800) */
+  --alcance-peso: 1.3;                    /* hasta dónde llega el efecto, en alturas de letra */
   --suavizado-scroll: 110;                /* ms que tarda la animación en alcanzar al scroll: más = más fluida y perezosa */
   --recorrido-letras: 10;
   --recorrido-palabras: 12;

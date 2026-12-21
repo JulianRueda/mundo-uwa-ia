@@ -28,6 +28,7 @@ Registro completo, en orden: qué pidió el alumno, qué se hizo y qué se decid
 | 15 | **Hero como dwell.au con el libro animado**, sin cambiar mucho el diseño | El hero se queda fijo en escritorio: el título se aparta, el libro se abre por el lomo y se entra en su página negra. Al subir se cierra. `js/libro.js` | Emma | En reposo, la composición es la misma del Figma. Las páginas interiores son recortes del grabado del relato, no páginas escaneadas. En móvil no se fija la pantalla |
 | 16 | **Ilustraciones en orden** y sin páginas en blanco | El grabado completo del relato, en orden, repartido en 4 páginas | Emma | Se quitan las hojas en blanco y los recortes sueltos |
 | 17 | **Publicar el hero nuevo** | Subida a Pages y medición con Lighthouse | Emma | Al publicar, móvil bajó de 95 a 79: las páginas del libro competían con la portada. Ahora se piden después: móvil 95 (mediana de 5: 88, 95, 95, 96, 94) y escritorio 99; el resto, 100 |
+| 18 | **Letras que engordan con el ratón** (referencia: eduardofierro.pro), solo si no cambia la tipografía | Se usa el eje de grosor de Newsreader, que ya era variable. `js/grosor.js` | Emma | El ensanche se compensa: el título no se mueve. Solo con ratón |
 
 Todo, salvo la preparación, se hizo el 21/12/2026.
 

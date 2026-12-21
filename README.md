@@ -58,6 +58,7 @@ css/historia.css           Escenas negras y capítulos
 css/universo.css           Mapa, cronología, glosario
 css/autor.css              Autor, cuaderno de proceso, compra
 js/texto.js                Textos y revelados ligados al scroll, con vuelta atrás al subir
+js/grosor.js               Las letras de los títulos engordan al acercar el ratón (fuente variable)
 js/libro.js                Hero: el libro se abre y se cierra con el scroll
 js/comun.js                Comportamiento común (IIFE, 'use strict')
 js/mapa.js                 Mapa 3D del Cocuy (módulo ES + Three.js, con respaldo 2D)
