@@ -76,6 +76,7 @@ docs/figma/                Capturas del diseño de referencia
 
 ### Herramientas
 - **Claude Code** (app de escritorio, modelos Claude Opus 5.5 y, en la última parte, Opus 5.6) como orquestador.
+- **Figma Make**: diseño original de la web, antes de empezar a programar.
 - **Cinco agentes propios** en `.github/agents/`, ejecutados como subagentes: Emma (análisis y coordinación), Timmy (HTML), Pedro (CSS), Maria (JS) y Kevin (revisión con la rúbrica). Detalle en [`AGENTS.md`](AGENTS.md).
 - **Skills**: `/awwwards` (dirección creativa) y `figma-design-to-code`. **Conector de Figma** para leer el diseño. **Navegador integrado** para estudiar gokyo.lu y probar la web. Detalle en [`SKILLS.md`](SKILLS.md).
 
@@ -95,22 +96,50 @@ docs/figma/                Capturas del diseño de referencia
 - La colocación de los tres mundos sobre el relieve del Cocuy (blanco en la cima, intermedio en la ladera, rojo en el piedemonte) es una **interpretación por altitud**, no una ubicación geográfica del mito.
 - Revisión con la rúbrica (Kevin) y sus correcciones.
 
-### Cambios realizados manualmente
-> ✍️ **Completa esta sección tú**: la rúbrica pide que quede claro qué revisaste, corregiste o decidiste. Por ejemplo: textos de ejemplo sustituidos, coordenadas de Kerá y Río Cobaría confirmadas, ilustraciones añadidas a mano en las escenas negras, foto del autor, bocetos del cuaderno, ajustes de diseño.
+### Mi aportación y cambios sobre lo que propuso la IA
 
-Decisiones del alumno durante el proceso:
-- Pasar de cuatro páginas a **una landing con anclas**.
-- Pedir `tokens.css` como fuente única del diseño y el código comentado.
-- Exigir que todas las secciones negras puedan ocultar el texto.
+El código lo escribió la IA: no edité los archivos a mano. Mi trabajo fue el diseño, el contenido, las decisiones de interacción y de *look and feel*, y revisar y corregir cada resultado hasta que se pareció a lo que buscaba.
+
+**Lo que puse yo**
+- El diseño original de la web, que desarrollé también con ayuda de IA en Figma Make.
+- El contenido del libro: el relato, la portada, el grabado en linóleo, los bocetos y la biografía.
+- Los cinco agentes (Emma, Timmy, Pedro, Maria y Kevin) y sus reglas.
+- Las referencias visuales de cada parte: gokyo.lu para el mapa, The Boat para los textos, dwell.au para el hero y eduardofierro.pro para las letras.
+
+**Lo que corregí o decidí**
+
+| La IA propuso | Lo que pedí | Resultado |
+|---|---|---|
+| Cuatro páginas | Una sola landing con anclas | Todo el recorrido en una página |
+| La frase inicial encima de una ilustración | Que fuera justo debajo de la cabecera | Banda de título propia |
+| Capítulos con textos de ejemplo | El relato real y un glosario sin nada inventado | Texto del libro y definiciones con su fuente |
+| Textos en cajas pequeñas | Volver a los títulos grandes | Relato en Newsreader a gran tamaño |
+| Precios inventados en euros | Precios reales o un enlace de compra | Ficha y tienda reales |
+| Un mapa donde el resguardo no se veía | Que se distinguiera, y un mapa de Colombia de referencia | Zona destacada y localización en el país |
+| Animaciones que saltaban una sola vez | Que siguieran el scroll y se pudieran devolver | Todo avanza y retrocede con el scroll |
+| Hojas en blanco en el libro del hero | Todas las páginas ilustradas y en orden | El grabado completo en cuatro páginas |
+
+El historial con todas las peticiones está en [`PLAN.md`](PLAN.md).
 
 ### Comparación con el proyecto manual
-> ✍️ **Completa con tu experiencia**: estas respuestas tienen que ser tuyas. Notas del proceso con IA para apoyarte:
 
-- **Qué fue más rápido con IA**: pasar del Figma a una maqueta completa (medidas, colores y textos leídos del archivo), escribir CSS con las reglas de la rúbrica ya aplicadas y montar un mapa 3D con datos reales de elevación, algo poco viable a mano en el plazo.
-- **Qué costó controlar**: que varios agentes trabajaran a la vez sin romperse entre sí (hizo falta un contrato de clases y estados en `PLAN.md`); el cambio de 4 páginas a una landing a mitad del trabajo; que la IA no inventara datos culturales o geográficos (se marcaron como ejemplo o estimados).
+Lo comparo con [Lore TØP](https://github.com/JulianRueda/pec-4), mi proyecto manual. Son webs con temas distintos, así que comparo la forma de trabajar y no el resultado visual. En aquel también usé IA, pero solo en el hero 3D con minijuego; el resto lo hice yo.
+
+| | Lore TØP (manual) | Mundo U’wa (IA) |
+|---|---|---|
+| Tiempo | Cerca de un mes: 32 commits, del 22 de noviembre al 21 de diciembre | Un día, el 21 de diciembre, con el diseño ya hecho |
+| Tamaño | Varias páginas enlazadas | Una landing con muchas animaciones |
+| Quién escribe el código | Yo, salvo el hero | La IA |
+| Mi papel | Diseñar, maquetar y programar | Diseñar, dar referencias, decidir y revisar |
+
+- **Qué fue más rápido con IA**: pasar del Figma a una web completa y añadir piezas que a mano me habrían llevado mucho más, como el mapa 3D con relieve real o el libro que se abre con el scroll.
+- **Qué costó controlar**: que el resultado se pareciera a lo que tenía en la cabeza. Con peticiones generales la IA rellenaba los huecos por su cuenta, con textos, precios o composiciones que no quería. También hubo que coordinar a varios agentes para que no se pisaran.
 - **Qué se corrigió**: la revisión de Kevin con la rúbrica encontró fallos reales (Lighthouse móvil 66 por el WebGL al cargar, foco que se escapaba del menú móvil, `title` repetidos, `meta charset` tardío, navegación partida entre 768 y 880 px, marcadores del mapa cortados o inalcanzables en móvil). Tras las correcciones: **Lighthouse móvil 92 / 100 / 100 / 100 y escritorio 97 / 100 / 100 / 100** (medido el 21/12/2026 sobre la web publicada, con el libro del hero, el mapa y las animaciones; en móvil, mediana de cinco medidas), 97 % de medidas relativas y 100 % de selectores con especificidad < 100. Detalle en `PLAN.md` y `TASK.md`. Además, interacciones entre CSS y JS detectadas en las pruebas (p. ej. el canvas del mapa que hacía crecer su contenedor sin fin, o la secuencia del cargador).
-- **Qué resultado es más fiel al Figma de la PEC 3**: …
-- **Qué aprendiste**: …
+- **Qué resultado es más fiel al Figma**: depende de la parte. La IA respetó bien la base (medidas, colores, tipografías y composición), pero la web se fue alejando del diseño al añadir el mapa 3D, el grabado animado y el libro del hero. Fueron cambios que pedí yo.
+- **Qué aprendí**:
+  - **El contexto lo es todo.** Cuanto más contexto di, acompañado de referencias visuales, más fácil fue llegar al resultado que esperaba.
+  - **Hay que saber pedir.** Ayudó mucho decir en qué sección concreta quería cada cosa, como en el mapa, en lugar de pedir mejoras generales.
+  - **Hay que revisar siempre.** La IA dio por buenos resultados que fallaban al probarlos, como el resguardo que no se veía en el mapa.
 
 ---
 

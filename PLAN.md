@@ -33,7 +33,7 @@ Registro completo, en orden: qué pidió el alumno, qué se hizo y qué se decid
 Todo, salvo la preparación, se hizo el 21/12/2026.
 
 **Pendiente**
-- Alumno: completar en el README «Cambios realizados manualmente» y «Comparación con el proyecto manual».
+- Alumno: añadir al README el enlace a la conversación de Figma Make.
 - Confirmar con el profesorado la landing única.
 - Exportar el grabado a más resolución (Figma solo entrega 728 px de ancho).
 

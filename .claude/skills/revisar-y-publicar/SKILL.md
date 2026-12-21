@@ -19,7 +19,7 @@ La rúbrica completa está en `.github/agents/kevin.agent.md`.
 
 ## 2. Documentar
 - Añade una fila al «Historial del proyecto» de `PLAN.md` y la tarea a `TASK.md`.
-- Si el cambio es del alumno, apúntalo en «Cambios realizados manualmente» del README.
+- Si el cambio es del alumno, apúntalo en «Mi aportación» del README.
 
 ## 3. Publicar
 1. Sube el `?v=` de `index.html` si tocaste CSS o JS.
