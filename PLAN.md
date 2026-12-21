@@ -24,13 +24,12 @@ Registro completo, en orden: qué pidió el alumno, qué se hizo y qué se decid
 | 11 | **Color y animación según la historia**; «el resguardo no se ve» | Cada palabra toma el color y el gesto de su mundo; resguardo reforzado y rotulado | Todos | No se veía por tres causas: archivo abierto sin servidor, copias en caché y relleno casi invisible |
 | 12 | **Transiciones más fluidas**, ligadas al scroll y **con vuelta atrás** | Motor de texto rehecho: solo se mueven las letras que entran | Emma | Con la CPU cuatro veces más lenta, el fotograma típico pasa de 174 a 27 ms |
 | 13 | **Mapa de Colombia** como referencia, en escritorio | Contorno de Natural Earth con el resguardo a escala y Bogotá | Emma | Contorno terrestre: el de OpenStreetMap incluye aguas territoriales |
-| 14 | **Publicar en GitHub y Pages** | Repositorio, `.gitignore`, `.gitattributes`, skills del proyecto y web pública | Emma | Correo privado de GitHub en los commits |
+| 14 | **Publicar en GitHub y Pages** | Repositorio, `.gitignore`, `.gitattributes`, skills del proyecto y web pública | Emma | Lighthouse sobre la web publicada: móvil 95 / 100 / 100 / 100 y escritorio 98 / 100 / 100 / 100 (rendimiento, accesibilidad, buenas prácticas, SEO) |
 
 Todo, salvo la preparación, se hizo el 21/12/2026.
 
 **Pendiente**
 - Alumno: completar en el README «Cambios realizados manualmente» y «Comparación con el proyecto manual».
-- Repetir Lighthouse: las puntuaciones de la etapa 5 son anteriores al grabado, las zonas y las animaciones.
 - Confirmar con el profesorado la landing única.
 - Exportar el grabado a más resolución (Figma solo entrega 728 px de ancho).
 
