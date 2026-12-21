@@ -179,7 +179,15 @@
     arrancar();
   };
 
-  hero.classList.add('hero--animado'); // el CSS fija el escenario y carga las páginas
+  // Las páginas interiores no deben competir con la portada: se piden al primer
+  // gesto del visitante o, si no lo hay, un rato después de cargar la web.
+  const pedirPaginas = () => hero.classList.add('hero--paginas');
+  ['scroll', 'pointermove', 'touchstart', 'keydown'].forEach((gesto) => {
+    window.addEventListener(gesto, pedirPaginas, { once: true, passive: true });
+  });
+  window.addEventListener('load', () => window.setTimeout(pedirPaginas, 4000));
+
+  hero.classList.add('hero--animado'); // el CSS fija el escenario
   document.fonts.ready.then(preparar); // con la fuente final: el ancho de las palabras ya es el bueno
   let anchoAnterior = window.innerWidth;
   window.addEventListener('resize', () => {

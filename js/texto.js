@@ -37,7 +37,7 @@
   const raiz = document.documentElement;
   const TIPOS = ['letras', 'palabras', 'escritura', 'descifrar'];
   const CON_DESPUES = '.matiz--balancea, .matiz--quiebra, .matiz--canta, .matiz--apaga';
-  const SUAVIZADO_HERO = 420; // ms: la entrada del hero va con el tiempo, más pausada
+  const SUAVIZADO_HERO = 280; // ms: la entrada del hero va con el tiempo, más pausada
 
   const limitar = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo);
   const estilos = getComputedStyle(raiz);

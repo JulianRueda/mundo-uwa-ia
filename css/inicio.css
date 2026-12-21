@@ -172,20 +172,20 @@
   display: none;
 }
 
-/* Las páginas se piden cuando el libro está listo para abrirse */
-.hero--animado .hero__cara--primera {
+/* Las páginas se piden después que la portada (hero--paginas lo pone libro.js) */
+.hero--paginas .hero__cara--primera {
   background-image: url("../assets/img/pagina-primera.webp");
 }
 
-.hero--animado .hero__cara--segunda {
+.hero--paginas .hero__cara--segunda {
   background-image: url("../assets/img/pagina-segunda.webp");
 }
 
-.hero--animado .hero__cara--tercera {
+.hero--paginas .hero__cara--tercera {
   background-image: url("../assets/img/pagina-tercera.webp");
 }
 
-.hero--animado .hero__pagina--cuarta {
+.hero--paginas .hero__pagina--cuarta {
   background-image: url("../assets/img/pagina-cuarta.webp");
 }
 
