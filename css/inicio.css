@@ -13,7 +13,14 @@
    CONTENEDOR — sección a sangre; el relleno lateral centra el contenido
    -------------------------------------------------------------------------- */
 .hero {
+  position: relative;
+  scroll-margin-top: 0;
+}
+
+.hero__escenario {
+  position: relative;
   display: grid;
+  overflow: clip; /* el libro abierto no crea scroll horizontal */
   grid-template-areas:
     "contenido"
     "libro"
@@ -24,7 +31,6 @@
   min-height: 100svh; /* móvil: sin las barras del navegador (vh = respaldo) */
   /* la cabecera flota encima: el hueco superior va dentro de la sección */
   padding: calc(var(--alto-cabecera) + var(--espacio-xl)) var(--relleno-contenedor) var(--espacio-l);
-  scroll-margin-top: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -79,7 +85,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   PORTADA — tilt 3D con el puntero
+   LIBRO — tilt 3D con el puntero y apertura con el scroll (js/libro.js)
    comun.js escribe --inclinar-x / --inclinar-y (deg) en .hero__libro.
    Los marcos van «detrás» (translateZ negativo) y la portada «delante»:
    al inclinar se separan y da sensación de profundidad.
@@ -90,7 +96,7 @@
   justify-self: center;
   /* 86 %: deja sitio a los marcos, que sobresalen un 6 % por cada lado */
   width: min(86%, var(--ancho-libro));
-  transform: perspective(60rem) rotateX(var(--inclinar-y, 0deg)) rotateY(var(--inclinar-x, 0deg));
+  transform: perspective(110rem) rotateX(var(--inclinar-y, 0deg)) rotateY(var(--inclinar-x, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--duracion-larga) var(--ease-salida);
 }
@@ -110,11 +116,77 @@
   transform: translateZ(-1rem) rotate(3deg);
 }
 
-.hero__imagen {
+/* --- El tomo: piezas en 3D que giran sobre el lomo (borde izquierdo) ----- */
+.hero__tomo {
   position: relative;
-  width: 100%;
+  aspect-ratio: 1000 / 1424;
+  rotate: -2.9deg;
+  transform: translateZ(1.5rem);
+  transform-style: preserve-3d;
+}
+
+.hero__pagina,
+.hero__hoja,
+.hero__tapa,
+.hero__cara {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__pagina,
+.hero__cara {
+  background-color: var(--color-fondo-oscuro);
+  background-size: cover;
+}
+
+.hero__pagina {
   box-shadow: var(--sombra-libro);
-  transform: translateZ(1.5rem) rotate(-2.9deg);
+}
+
+.hero__hoja,
+.hero__tapa {
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.hero__cara,
+.hero__imagen {
+  backface-visibility: hidden;
+}
+
+/* Dorso: se ve cuando la pieza ha girado. La sombra marca el pliegue. */
+.hero__cara--dorso {
+  box-shadow: inset -2rem 0 2rem -1.5rem var(--color-sombra);
+  transform: rotateY(180deg);
+}
+
+.hero__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Noche y umbral solo existen con la animación de escritorio */
+.hero__noche,
+.hero__umbral {
+  display: none;
+}
+
+/* Las páginas se piden cuando el libro está listo para abrirse */
+.hero--animado .hero__cara--primera {
+  background-image: url("../assets/img/pagina-primera.webp");
+}
+
+.hero--animado .hero__cara--segunda {
+  background-image: url("../assets/img/pagina-segunda.webp");
+}
+
+.hero--animado .hero__cara--tercera {
+  background-image: url("../assets/img/pagina-tercera.webp");
+}
+
+.hero--animado .hero__pagina--cuarta {
+  background-image: url("../assets/img/pagina-cuarta.webp");
 }
 
 /* --------------------------------------------------------------------------
@@ -185,7 +257,7 @@
    ESCRITORIO (≥ 1024 px): dos columnas 604 / 484 como en el Figma
    -------------------------------------------------------------------------- */
 @media (min-width: 1024px) {
-  .hero {
+  .hero__escenario {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     grid-template-areas:
       "contenido libro"
@@ -198,5 +270,40 @@
   .hero__libro {
     justify-self: center;
     width: min(88%, var(--ancho-libro));
+  }
+
+  /* Con JS: 3,6 pantallas de recorrido con el escenario fijo */
+  .hero--animado {
+    height: 360vh;
+  }
+
+  .hero--animado .hero__escenario {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 0;
+  }
+
+  .hero--animado .hero__libro {
+    z-index: var(--z-contenido);
+  }
+
+  .hero--animado .hero__noche {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-encima);
+    display: block;
+    pointer-events: none;
+    background-color: var(--color-fondo-oscuro);
+    opacity: 0;
+  }
+
+  /* Cubre el último 12 % del recorrido (0,12 × 260vh) más la pantalla final */
+  .hero--animado .hero__umbral {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    height: 131vh;
+    pointer-events: none;
   }
 }

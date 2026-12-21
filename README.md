@@ -24,7 +24,7 @@ Una sola página con anclas, en el orden del Figma (01–04):
 
 | Ancla | Sección | Interacciones |
 |---|---|---|
-| `#inicio` | Hero: «Mundo *U’wa*», portada inclinada, «Comenzar el viaje» | Cargador «de la oscuridad a la luz» (primera visita), portada que se inclina con el puntero, botones magnéticos |
+| `#inicio` | Hero: «Mundo *U’wa*» y el libro, que con el scroll va al centro, se abre y da paso a la historia (referencia: dwell.au) | Cargador «de la oscuridad a la luz» (primera visita), portada que se inclina con el puntero, botones magnéticos |
 | `#historia` | Banda de título + el relato del origen del universo U’wa sobre el grabado en linóleo «Mundo U’wa sin fin», en una sola tira | **Una sola animación de scroll**: un velo de oscuridad se retira siguiendo la lectura («de la oscuridad a la luz») y los 7 textos se escriben con el scroll. **El texto actúa lo que cuenta**: cada mundo tiene su color (blanco, rojo, azul, amarillo) y su gesto («blanco arriba» cae, «rojo abajo» brota, «se rompiera» se desencaja, «cantos» ondula); **botón «Ocultar texto»** (y tecla **T** con el foco en la escena) para ver la ilustración limpia |
 | `#universo` | Mapa 3D del territorio U’wa sobre relieve real, al estilo gokyo.lu, con los límites del **Resguardo Unido U’wa** y del PNN El Cocuy + Mitología + glosario | Curvas de nivel que se iluminan al entrar, halo de luz bajo el puntero, lectura de coordenadas y altitud; los tres mundos (blanco de arriba, intermedio, rojo de abajo) como marcadores que hacen volar la cámara y resaltan su franja de altitud; la lista «Mitología» abre el glosario en cada término |
 | `#autor` | Epílogo: retrato y biografía del autor, cuaderno de proceso (5 fotos de bocetos), compra | Zoom suave en las fotos; ficha real del libro (tapa dura, ISBN 978-958-782-214-4), precio publicado en pesos y enlaces a Universilibros y al catálogo de Ediciones USTA |
@@ -58,6 +58,7 @@ css/historia.css           Escenas negras y capítulos
 css/universo.css           Mapa, cronología, glosario
 css/autor.css              Autor, cuaderno de proceso, compra
 js/texto.js                Textos y revelados ligados al scroll, con vuelta atrás al subir
+js/libro.js                Hero: el libro se abre y se cierra con el scroll
 js/comun.js                Comportamiento común (IIFE, 'use strict')
 js/mapa.js                 Mapa 3D del Cocuy (módulo ES + Three.js, con respaldo 2D)
 assets/img/                Portada (WebP/JPG 640 y 1000 px) e imagen Open Graph

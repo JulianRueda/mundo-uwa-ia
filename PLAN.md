@@ -25,6 +25,8 @@ Registro completo, en orden: qué pidió el alumno, qué se hizo y qué se decid
 | 12 | **Transiciones más fluidas**, ligadas al scroll y **con vuelta atrás** | Motor de texto rehecho: solo se mueven las letras que entran | Emma | Con la CPU cuatro veces más lenta, el fotograma típico pasa de 174 a 27 ms |
 | 13 | **Mapa de Colombia** como referencia, en escritorio | Contorno de Natural Earth con el resguardo a escala y Bogotá | Emma | Contorno terrestre: el de OpenStreetMap incluye aguas territoriales |
 | 14 | **Publicar en GitHub y Pages** | Repositorio, `.gitignore`, `.gitattributes`, skills del proyecto y web pública | Emma | Lighthouse sobre la web publicada: móvil 95 / 100 / 100 / 100 y escritorio 98 / 100 / 100 / 100 (rendimiento, accesibilidad, buenas prácticas, SEO) |
+| 15 | **Hero como dwell.au con el libro animado**, sin cambiar mucho el diseño | El hero se queda fijo en escritorio: el título se aparta, el libro se abre por el lomo y se entra en su página negra. Al subir se cierra. `js/libro.js` | Emma | En reposo, la composición es la misma del Figma. Las páginas interiores son recortes del grabado del relato, no páginas escaneadas. En móvil no se fija la pantalla |
+| 16 | **Ilustraciones en orden** y sin páginas en blanco | El grabado completo del relato, en orden, repartido en 4 páginas | Emma | Se quitan las hojas en blanco y los recortes sueltos |
 
 Todo, salvo la preparación, se hizo el 21/12/2026.
 

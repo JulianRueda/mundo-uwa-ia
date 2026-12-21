@@ -85,22 +85,23 @@
        2. base.css     → reset, tipografía base, foco visible, utilidades
        3. layout.css   → cabecera, pie, botones, etiquetas, hilo, cursor, cargador
        4. una hoja por sección de la landing -->
-  <!-- ?v=13: sube el número en las hojas y los scripts cuando los cambies; así el navegador
+  <!-- ?v=18: sube el número en las hojas y los scripts cuando los cambies; así el navegador
        no reutiliza la copia antigua que guardó en caché. -->
-  <link rel="stylesheet" href="css/tokens.css?v=13">
-  <link rel="stylesheet" href="css/base.css?v=13">
-  <link rel="stylesheet" href="css/layout.css?v=13">
-  <link rel="stylesheet" href="css/inicio.css?v=13">
-  <link rel="stylesheet" href="css/historia.css?v=13">
-  <link rel="stylesheet" href="css/universo.css?v=13">
-  <link rel="stylesheet" href="css/autor.css?v=13">
+  <link rel="stylesheet" href="css/tokens.css?v=18">
+  <link rel="stylesheet" href="css/base.css?v=18">
+  <link rel="stylesheet" href="css/layout.css?v=18">
+  <link rel="stylesheet" href="css/inicio.css?v=18">
+  <link rel="stylesheet" href="css/historia.css?v=18">
+  <link rel="stylesheet" href="css/universo.css?v=18">
+  <link rel="stylesheet" href="css/autor.css?v=18">
 
   <!-- Scripts: se ejecutan cuando el HTML ya está leído (defer / module).
        texto.js va ANTES de comun.js: trocea los textos con data-animar antes
        de que comun.js empiece a observar lo que entra en pantalla. -->
-  <script src="js/texto.js?v=13" defer></script>
-  <script src="js/comun.js?v=13" defer></script>
-  <script src="js/mapa.js?v=13" type="module"></script>
+  <script src="js/texto.js?v=18" defer></script>
+  <script src="js/comun.js?v=18" defer></script>
+  <script src="js/libro.js?v=18" defer></script>
+  <script src="js/mapa.js?v=18" type="module"></script>
 </head>
 <body>
 
@@ -214,6 +215,9 @@
          Abajo: «Comenzar el viaje» con la línea vertical que da inicio al «hilo».
          ==================================================================== -->
     <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+      <!-- ESCENARIO: en escritorio se queda fijo mientras js/libro.js abre el libro con el
+           scroll; al subir, se cierra. Sin JS o con «reducir movimiento», queda quieto. -->
+      <div class="hero__escenario">
 
       <!-- Textos del hero -->
       <div class="hero__contenido">
@@ -236,14 +240,27 @@
            Está en la primera pantalla: NO es lazy y tiene fetchpriority="high".
            <source> con media: el navegador elige la WebP según el ancho de pantalla;
            el <img> es el respaldo en JPG. -->
-      <div class="hero__libro" data-inclinar>
+      <div class="hero__libro" data-inclinar data-libro>
         <span class="hero__marco" aria-hidden="true"></span>
         <span class="hero__marco hero__marco--discontinuo" aria-hidden="true"></span>
-        <picture>
-          <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/portada-1000.webp">
-          <source type="image/webp" srcset="assets/img/portada-640.webp">
-          <img class="hero__imagen" src="assets/img/portada-1000.jpg" srcset="assets/img/portada-640.jpg 640w, assets/img/portada-1000.jpg 1000w" sizes="(min-width: 768px) 30rem, 90vw" width="1000" height="1424" fetchpriority="high" decoding="async" alt="Portada de Mundo U’wa, de Julián Camilo Rueda Ramírez: una figura de pie ante llamas rojas sobre fondo negro">
-        </picture>
+        <!-- TOMO: el grabado del relato completo y en orden, en 4 páginas.
+             Dorso de la tapa = 1 · hoja = 2 y 3 · página fija = 4.
+             data-hoja = pieza que gira sobre el lomo, de fuera adentro. -->
+        <div class="hero__tomo">
+          <div class="hero__pagina hero__pagina--cuarta" aria-hidden="true"></div>
+          <div class="hero__tapa" data-hoja>
+            <picture>
+              <source type="image/webp" media="(min-width: 768px)" srcset="assets/img/portada-1000.webp">
+              <source type="image/webp" srcset="assets/img/portada-640.webp">
+              <img class="hero__imagen" src="assets/img/portada-1000.jpg" srcset="assets/img/portada-640.jpg 640w, assets/img/portada-1000.jpg 1000w" sizes="(min-width: 768px) 30rem, 90vw" width="1000" height="1424" fetchpriority="high" decoding="async" alt="Portada de Mundo U’wa, de Julián Camilo Rueda Ramírez: una figura de pie ante llamas rojas sobre fondo negro">
+            </picture>
+            <div class="hero__cara hero__cara--dorso hero__cara--primera" aria-hidden="true"></div>
+          </div>
+          <div class="hero__hoja" data-hoja aria-hidden="true">
+            <div class="hero__cara hero__cara--segunda"></div>
+            <div class="hero__cara hero__cara--dorso hero__cara--tercera"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Invitación a bajar: lleva a la primera escena oscura (#historia) -->
@@ -251,6 +268,12 @@
         <span class="hero__inicio-texto">Comenzar el viaje</span>
         <span class="hero__inicio-linea" aria-hidden="true"></span>
       </a>
+
+        <!-- Noche: funde la página negra con la banda de la historia -->
+        <div class="hero__noche" aria-hidden="true"></div>
+      </div>
+      <!-- Aviso para la cabecera: en este tramo el fondo ya es oscuro -->
+      <div class="hero__umbral" data-tema="oscuro" aria-hidden="true"></div>
     </section>
 
     <!-- ====================================================================

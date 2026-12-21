@@ -111,6 +111,7 @@
   /* ------------------------------------------------------------------------
      Bloques animados
      ------------------------------------------------------------------------ */
+  const raizHero = document.querySelector('.hero');
   const bloques = [];
 
   const registrar = (elemento, piezas, recorrido, tipo) => {
@@ -152,6 +153,13 @@
     const caja = bloque.elemento.getBoundingClientRect();
     if (bloque.hero) {
       if (raiz.classList.contains('con-cargador') && !document.querySelector('.cargador--saliendo')) return [0, 0];
+      // Hero fijo (js/libro.js): los textos se deshacen al empezar a abrirse el
+      // libro; el título no, porque «Mundo» y «U’wa» acompañan al libro.
+      if (raizHero?.classList.contains('hero--animado') && window.matchMedia('(min-width: 1024px)').matches) {
+        if (bloque.elemento.matches('.hero__titulo')) return [1, 0];
+        const h = raizHero.getBoundingClientRect();
+        return [1 - limitar((-h.top / (h.height - alto) - 0.01) / 0.2, 0, 1), 0];
+      }
       // Entero en reposo (aunque esté muy arriba) y deshecho al salir por arriba.
       const salida = alto * 0.06;
       const entero = Math.min(caja.bottom + window.scrollY, alto * 0.26);
