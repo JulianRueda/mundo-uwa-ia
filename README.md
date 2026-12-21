@@ -80,6 +80,8 @@ docs/figma/                Capturas del diseño de referencia
 - **Skills**: `/awwwards` (dirección creativa) y `figma-design-to-code`. **Conector de Figma** para leer el diseño. **Navegador integrado** para estudiar gokyo.lu y probar la web. Detalle en [`SKILLS.md`](SKILLS.md).
 
 ### Prompts principales
+**Conversación completa con Claude Code:** [ver todo el proceso, con cada petición y su resultado](https://claude.ai/code/cshk_01NBW2fqjXUVQCW7mhw2BDSK6W761Lu6hoKk73WFCBQgp2). Lo que sigue es un resumen.
+
 1. Petición inicial (resumen): *«/awwwards — con estos agentes constrúyeme el sitio de Mundo U’wa que tengo en este Figma. Quiero que todas las secciones de fondo negro permitan ocultar el texto para ver más limpias las ilustraciones que luego añadiré con código a mano. Sigue estas instrucciones de la entrega [enunciado de la PEC 6]. Para la sección del mapa haz la Sierra Nevada del Cocuy como en gokyo.lu, y busco algo así para funcionalidades, interacciones y microinteracciones del resto de la página [theboat, izanami, ivress, noomo, unseen].»*
 2. *«También génerame `tokens.css` para cambiar lo que necesite; entrégame todo bien comentado.»*
 3. *«No quiero que sean cuatro páginas, quiero que sea una sola landing que funcione con anclas.»*
