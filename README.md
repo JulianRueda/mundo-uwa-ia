@@ -76,12 +76,14 @@ docs/figma/                Capturas del diseño de referencia
 
 ### Herramientas
 - **Claude Code** (app de escritorio, modelos Claude Opus 5.5 y, en la última parte, Opus 5.6) como orquestador.
-- **Figma Make**: diseño original de la web, antes de empezar a programar.
+- **Figma Make**: diseño original de la web, antes de empezar a programar ([ver el proyecto y su conversación](https://www.figma.com/make/Y49b56PvH8nYA42uDD2TnI/Mundo-U%E2%80%99wa-Storytelling-Website)).
 - **Cinco agentes propios** en `.github/agents/`, ejecutados como subagentes: Emma (análisis y coordinación), Timmy (HTML), Pedro (CSS), Maria (JS) y Kevin (revisión con la rúbrica). Detalle en [`AGENTS.md`](AGENTS.md).
 - **Skills**: `/awwwards` (dirección creativa) y `figma-design-to-code`. **Conector de Figma** para leer el diseño. **Navegador integrado** para estudiar gokyo.lu y probar la web. Detalle en [`SKILLS.md`](SKILLS.md).
 
 ### Prompts principales
 **Conversación completa con Claude Code:** [ver todo el proceso, con cada petición y su resultado](https://claude.ai/code/cshk_01NBW2fqjXUVQCW7mhw2BDSK6W761Lu6hoKk73WFCBQgp2). Lo que sigue es un resumen.
+
+**Diseño original en Figma Make:** [ver el proyecto y su conversación](https://www.figma.com/make/Y49b56PvH8nYA42uDD2TnI/Mundo-U%E2%80%99wa-Storytelling-Website).
 
 1. Petición inicial (resumen): *«/awwwards — con estos agentes constrúyeme el sitio de Mundo U’wa que tengo en este Figma. Quiero que todas las secciones de fondo negro permitan ocultar el texto para ver más limpias las ilustraciones que luego añadiré con código a mano. Sigue estas instrucciones de la entrega [enunciado de la PEC 6]. Para la sección del mapa haz la Sierra Nevada del Cocuy como en gokyo.lu, y busco algo así para funcionalidades, interacciones y microinteracciones del resto de la página [theboat, izanami, ivress, noomo, unseen].»*
 2. *«También génerame `tokens.css` para cambiar lo que necesite; entrégame todo bien comentado.»*
@@ -101,7 +103,7 @@ docs/figma/                Capturas del diseño de referencia
 El código lo escribió la IA: no edité los archivos a mano. Mi trabajo fue el diseño, el contenido, las decisiones de interacción y de *look and feel*, y revisar y corregir cada resultado hasta que se pareció a lo que buscaba.
 
 **Lo que puse yo**
-- El diseño original de la web, que desarrollé también con ayuda de IA en Figma Make.
+- El diseño original de la web, que desarrollé también con ayuda de IA en [Figma Make](https://www.figma.com/make/Y49b56PvH8nYA42uDD2TnI/Mundo-U%E2%80%99wa-Storytelling-Website).
 - El contenido del libro: el relato, la portada, el grabado en linóleo, los bocetos y la biografía.
 - Los cinco agentes (Emma, Timmy, Pedro, Maria y Kevin) y sus reglas.
 - Las referencias visuales de cada parte: gokyo.lu para el mapa, The Boat para los textos, dwell.au para el hero y eduardofierro.pro para las letras.
